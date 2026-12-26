@@ -1,0 +1,926 @@
+{
+ "formato": "mapa-astral/1",
+ "id": "exemplo-sem-hora",
+ "nome": "Exemplo sem hora",
+ "origem": "nascimento",
+ "nascimento": {
+  "data": "1990-05-15",
+  "hora": null,
+  "horaConhecida": false,
+  "local": {
+   "nome": "Lisboa, Portugal",
+   "lat": 38.71667,
+   "lon": -9.13333,
+   "fuso": "Europe/Lisbon"
+  },
+  "diferencaUtc": 3600,
+  "diferencaManual": false,
+  "utc": "1990-05-15T11:00:00.000Z"
+ },
+ "configuracao": {
+  "zodiaco": "tropical",
+  "casas": null,
+  "nodo": "verdadeiro"
+ },
+ "avisos": [],
+ "pontos": [
+  {
+   "id": "sol",
+   "tipo": "planeta",
+   "lon": 54.355932,
+   "signo": "touro",
+   "grau": 24.355932,
+   "texto": "24°21′",
+   "casa": null,
+   "retrogrado": false,
+   "velocidade": 0.964232,
+   "dignidade": null,
+   "intervalo": {
+    "de": {
+     "lon": 53.873772,
+     "signo": "touro",
+     "grau": 23.873772,
+     "texto": "23°52′"
+    },
+    "ate": {
+     "lon": 54.838004,
+     "signo": "touro",
+     "grau": 24.838004,
+     "texto": "24°50′"
+    }
+   },
+   "signosPossiveis": null
+  },
+  {
+   "id": "lua",
+   "tipo": "planeta",
+   "lon": 296.647456,
+   "signo": "capricornio",
+   "grau": 26.647456,
+   "texto": "26°38′",
+   "casa": null,
+   "retrogrado": false,
+   "velocidade": 12.3447,
+   "dignidade": null,
+   "intervalo": {
+    "de": {
+     "lon": 290.502193,
+     "signo": "capricornio",
+     "grau": 20.502193,
+     "texto": "20°30′"
+    },
+    "ate": {
+     "lon": 302.849841,
+     "signo": "aquario",
+     "grau": 2.849841,
+     "texto": "2°50′"
+    }
+   },
+   "signosPossiveis": [
+    "capricornio",
+    "aquario"
+   ]
+  },
+  {
+   "id": "mercurio",
+   "tipo": "planeta",
+   "lon": 38.017542,
+   "signo": "touro",
+   "grau": 8.017542,
+   "texto": "8°01′",
+   "casa": null,
+   "retrogrado": true,
+   "velocidade": -0.123447,
+   "dignidade": null,
+   "intervalo": {
+    "de": {
+     "lon": 37.965226,
+     "signo": "touro",
+     "grau": 7.965226,
+     "texto": "7°57′"
+    },
+    "ate": {
+     "lon": 38.08861,
+     "signo": "touro",
+     "grau": 8.08861,
+     "texto": "8°05′"
+    }
+   },
+   "signosPossiveis": null
+  },
+  {
+   "id": "venus",
+   "tipo": "planeta",
+   "lon": 12.770788,
+   "signo": "carneiro",
+   "grau": 12.770788,
+   "texto": "12°46′",
+   "casa": null,
+   "retrogrado": false,
+   "velocidade": 1.140573,
+   "dignidade": "exilio",
+   "intervalo": {
+    "de": {
+     "lon": 12.200706,
+     "signo": "carneiro",
+     "grau": 12.200706,
+     "texto": "12°12′"
+    },
+    "ate": {
+     "lon": 13.341277,
+     "signo": "carneiro",
+     "grau": 13.341277,
+     "texto": "13°20′"
+    }
+   },
+   "signosPossiveis": null
+  },
+  {
+   "id": "marte",
+   "tipo": "planeta",
+   "lon": 348.302904,
+   "signo": "peixes",
+   "grau": 18.302904,
+   "texto": "18°18′",
+   "casa": null,
+   "retrogrado": false,
+   "velocidade": 0.742731,
+   "dignidade": null,
+   "intervalo": {
+    "de": {
+     "lon": 347.93149,
+     "signo": "peixes",
+     "grau": 17.93149,
+     "texto": "17°55′"
+    },
+    "ate": {
+     "lon": 348.67422,
+     "signo": "peixes",
+     "grau": 18.67422,
+     "texto": "18°40′"
+    }
+   },
+   "signosPossiveis": null
+  },
+  {
+   "id": "jupiter",
+   "tipo": "planeta",
+   "lon": 99.533864,
+   "signo": "caranguejo",
+   "grau": 9.533864,
+   "texto": "9°32′",
+   "casa": null,
+   "retrogrado": false,
+   "velocidade": 0.189141,
+   "dignidade": "exaltacao",
+   "intervalo": {
+    "de": {
+     "lon": 99.43945,
+     "signo": "caranguejo",
+     "grau": 9.43945,
+     "texto": "9°26′"
+    },
+    "ate": {
+     "lon": 99.62859,
+     "signo": "caranguejo",
+     "grau": 9.62859,
+     "texto": "9°37′"
+    }
+   },
+   "signosPossiveis": null
+  },
+  {
+   "id": "saturno",
+   "tipo": "planeta",
+   "lon": 295.250113,
+   "signo": "capricornio",
+   "grau": 25.250113,
+   "texto": "25°15′",
+   "casa": null,
+   "retrogrado": true,
+   "velocidade": -0.016835,
+   "dignidade": "domicilio",
+   "intervalo": {
+    "de": {
+     "lon": 295.241497,
+     "signo": "capricornio",
+     "grau": 25.241497,
+     "texto": "25°14′"
+    },
+    "ate": {
+     "lon": 295.258332,
+     "signo": "capricornio",
+     "grau": 25.258332,
+     "texto": "25°15′"
+    }
+   },
+   "signosPossiveis": null
+  },
+  {
+   "id": "urano",
+   "tipo": "planeta",
+   "lon": 279.184903,
+   "signo": "capricornio",
+   "grau": 9.184903,
+   "texto": "9°11′",
+   "casa": null,
+   "retrogrado": true,
+   "velocidade": -0.024556,
+   "dignidade": null,
+   "intervalo": {
+    "de": {
+     "lon": 279.172541,
+     "signo": "capricornio",
+     "grau": 9.172541,
+     "texto": "9°10′"
+    },
+    "ate": {
+     "lon": 279.197097,
+     "signo": "capricornio",
+     "grau": 9.197097,
+     "texto": "9°11′"
+    }
+   },
+   "signosPossiveis": null
+  },
+  {
+   "id": "neptuno",
+   "tipo": "planeta",
+   "lon": 284.353496,
+   "signo": "capricornio",
+   "grau": 14.353496,
+   "texto": "14°21′",
+   "casa": null,
+   "retrogrado": true,
+   "velocidade": -0.014705,
+   "dignidade": null,
+   "intervalo": {
+    "de": {
+     "lon": 284.346086,
+     "signo": "capricornio",
+     "grau": 14.346086,
+     "texto": "14°20′"
+    },
+    "ate": {
+     "lon": 284.360792,
+     "signo": "capricornio",
+     "grau": 14.360792,
+     "texto": "14°21′"
+    }
+   },
+   "signosPossiveis": null
+  },
+  {
+   "id": "plutao",
+   "tipo": "planeta",
+   "lon": 226.168549,
+   "signo": "escorpiao",
+   "grau": 16.168549,
+   "texto": "16°10′",
+   "casa": null,
+   "retrogrado": true,
+   "velocidade": -0.027724,
+   "dignidade": "domicilio",
+   "intervalo": {
+    "de": {
+     "lon": 226.154696,
+     "signo": "escorpiao",
+     "grau": 16.154696,
+     "texto": "16°09′"
+    },
+    "ate": {
+     "lon": 226.182421,
+     "signo": "escorpiao",
+     "grau": 16.182421,
+     "texto": "16°10′"
+    }
+   },
+   "signosPossiveis": null
+  },
+  {
+   "id": "quiron",
+   "tipo": "ponto",
+   "lon": 103.209112,
+   "signo": "caranguejo",
+   "grau": 13.209112,
+   "texto": "13°12′",
+   "casa": null,
+   "retrogrado": false,
+   "velocidade": 0.079908,
+   "dignidade": null,
+   "intervalo": {
+    "de": {
+     "lon": 103.169273,
+     "signo": "caranguejo",
+     "grau": 13.169273,
+     "texto": "13°10′"
+    },
+    "ate": {
+     "lon": 103.249181,
+     "signo": "caranguejo",
+     "grau": 13.249181,
+     "texto": "13°14′"
+    }
+   },
+   "signosPossiveis": null
+  },
+  {
+   "id": "nodo_norte",
+   "tipo": "ponto",
+   "lon": 310.258918,
+   "signo": "aquario",
+   "grau": 10.258918,
+   "texto": "10°15′",
+   "casa": null,
+   "retrogrado": true,
+   "velocidade": -0.024201,
+   "dignidade": null,
+   "intervalo": {
+    "de": {
+     "lon": 310.250406,
+     "signo": "aquario",
+     "grau": 10.250406,
+     "texto": "10°15′"
+    },
+    "ate": {
+     "lon": 310.275229,
+     "signo": "aquario",
+     "grau": 10.275229,
+     "texto": "10°16′"
+    }
+   },
+   "signosPossiveis": null
+  },
+  {
+   "id": "nodo_sul",
+   "tipo": "ponto",
+   "lon": 130.258918,
+   "signo": "leao",
+   "grau": 10.258918,
+   "texto": "10°15′",
+   "casa": null,
+   "retrogrado": true,
+   "velocidade": -0.024201,
+   "dignidade": null,
+   "intervalo": {
+    "de": {
+     "lon": 130.250406,
+     "signo": "leao",
+     "grau": 10.250406,
+     "texto": "10°15′"
+    },
+    "ate": {
+     "lon": 130.275229,
+     "signo": "leao",
+     "grau": 10.275229,
+     "texto": "10°16′"
+    }
+   },
+   "signosPossiveis": null
+  }
+ ],
+ "casas": null,
+ "aspetos": [
+  {
+   "a": "jupiter",
+   "b": "urano",
+   "tipo": "oposicao",
+   "natureza": "tenso",
+   "menor": false,
+   "orbe": 0.349,
+   "forca": 0.956,
+   "orbeMin": 0.242,
+   "orbeMax": 0.456,
+   "aplicativo": null,
+   "certo": true
+  },
+  {
+   "a": "venus",
+   "b": "quiron",
+   "tipo": "quadratura",
+   "natureza": "tenso",
+   "menor": false,
+   "orbe": 0.438,
+   "forca": 0.854,
+   "orbeMin": 0.004,
+   "orbeMax": 0.969,
+   "aplicativo": null,
+   "certo": true
+  },
+  {
+   "a": "sol",
+   "b": "saturno",
+   "tipo": "trigono",
+   "natureza": "harmonioso",
+   "menor": false,
+   "orbe": 0.894,
+   "forca": 0.851,
+   "orbeMin": 0.403,
+   "orbeMax": 1.385,
+   "aplicativo": null,
+   "certo": true
+  },
+  {
+   "a": "lua",
+   "b": "saturno",
+   "tipo": "conjuncao",
+   "natureza": "neutro",
+   "menor": false,
+   "orbe": 1.397,
+   "forca": 0.825,
+   "orbeMin": 0.111,
+   "orbeMax": 7.608,
+   "aplicativo": null,
+   "certo": true
+  },
+  {
+   "a": "mercurio",
+   "b": "urano",
+   "tipo": "trigono",
+   "natureza": "harmonioso",
+   "menor": false,
+   "orbe": 1.167,
+   "forca": 0.805,
+   "orbeMin": 1.108,
+   "orbeMax": 1.207,
+   "aplicativo": null,
+   "certo": true
+  },
+  {
+   "a": "venus",
+   "b": "neptuno",
+   "tipo": "quadratura",
+   "natureza": "tenso",
+   "menor": false,
+   "orbe": 1.583,
+   "forca": 0.736,
+   "orbeMin": 1.005,
+   "orbeMax": 2.16,
+   "aplicativo": null,
+   "certo": true
+  },
+  {
+   "a": "neptuno",
+   "b": "quiron",
+   "tipo": "oposicao",
+   "natureza": "tenso",
+   "menor": false,
+   "orbe": 1.144,
+   "forca": 0.714,
+   "orbeMin": 1.097,
+   "orbeMax": 1.192,
+   "aplicativo": null,
+   "certo": true
+  },
+  {
+   "a": "marte",
+   "b": "plutao",
+   "tipo": "trigono",
+   "natureza": "harmonioso",
+   "menor": false,
+   "orbe": 2.134,
+   "forca": 0.644,
+   "orbeMin": 1.749,
+   "orbeMax": 2.52,
+   "aplicativo": null,
+   "certo": true
+  },
+  {
+   "a": "mercurio",
+   "b": "jupiter",
+   "tipo": "sextil",
+   "natureza": "harmonioso",
+   "menor": false,
+   "orbe": 1.516,
+   "forca": 0.621,
+   "orbeMin": 1.351,
+   "orbeMax": 1.663,
+   "aplicativo": null,
+   "certo": true
+  },
+  {
+   "a": "neptuno",
+   "b": "plutao",
+   "tipo": "sextil",
+   "natureza": "harmonioso",
+   "menor": false,
+   "orbe": 1.815,
+   "forca": 0.546,
+   "orbeMin": 1.809,
+   "orbeMax": 1.822,
+   "aplicativo": null,
+   "certo": true
+  },
+  {
+   "a": "venus",
+   "b": "jupiter",
+   "tipo": "quadratura",
+   "natureza": "tenso",
+   "menor": false,
+   "orbe": 3.237,
+   "forca": 0.461,
+   "orbeMin": 2.761,
+   "orbeMax": 3.713,
+   "aplicativo": null,
+   "certo": true
+  },
+  {
+   "a": "venus",
+   "b": "urano",
+   "tipo": "quadratura",
+   "natureza": "tenso",
+   "menor": false,
+   "orbe": 3.586,
+   "forca": 0.402,
+   "orbeMin": 3.004,
+   "orbeMax": 4.169,
+   "aplicativo": null,
+   "certo": true
+  },
+  {
+   "a": "jupiter",
+   "b": "neptuno",
+   "tipo": "oposicao",
+   "natureza": "tenso",
+   "menor": false,
+   "orbe": 4.82,
+   "forca": 0.398,
+   "orbeMin": 4.717,
+   "orbeMax": 4.921,
+   "aplicativo": null,
+   "certo": true
+  },
+  {
+   "a": "urano",
+   "b": "neptuno",
+   "tipo": "conjuncao",
+   "natureza": "neutro",
+   "menor": false,
+   "orbe": 5.169,
+   "forca": 0.354,
+   "orbeMin": 5.164,
+   "orbeMax": 5.174,
+   "aplicativo": null,
+   "certo": true
+  },
+  {
+   "a": "mercurio",
+   "b": "nodo_norte",
+   "tipo": "quadratura",
+   "natureza": "tenso",
+   "menor": false,
+   "orbe": 2.241,
+   "forca": 0.253,
+   "orbeMin": 2.187,
+   "orbeMax": 2.285,
+   "aplicativo": null,
+   "certo": true
+  },
+  {
+   "a": "jupiter",
+   "b": "quiron",
+   "tipo": "conjuncao",
+   "natureza": "neutro",
+   "menor": false,
+   "orbe": 3.675,
+   "forca": 0.081,
+   "orbeMin": 3.621,
+   "orbeMax": 3.73,
+   "aplicativo": null,
+   "certo": true
+  },
+  {
+   "a": "sol",
+   "b": "urano",
+   "tipo": "sesquiquadratura",
+   "natureza": "tenso",
+   "menor": true,
+   "orbe": 0.171,
+   "forca": 0.886,
+   "orbeMin": 0.006,
+   "orbeMax": 0.665,
+   "aplicativo": null,
+   "certo": true
+  },
+  {
+   "a": "sol",
+   "b": "jupiter",
+   "tipo": "semiquadratura",
+   "natureza": "tenso",
+   "menor": true,
+   "orbe": 0.178,
+   "forca": 0.881,
+   "orbeMin": 0,
+   "orbeMax": 0.566,
+   "aplicativo": null,
+   "certo": true
+  },
+  {
+   "a": "sol",
+   "b": "lua",
+   "tipo": "trigono",
+   "natureza": "harmonioso",
+   "menor": false,
+   "orbe": 2.292,
+   "forca": 0.618,
+   "orbeMin": 0.075,
+   "orbeMax": null,
+   "aplicativo": null,
+   "certo": false
+  },
+  {
+   "a": "lua",
+   "b": "marte",
+   "tipo": "sextil",
+   "natureza": "harmonioso",
+   "menor": false,
+   "orbe": 2.571,
+   "forca": 0.357,
+   "orbeMin": 2.571,
+   "orbeMax": null,
+   "aplicativo": null,
+   "certo": false
+  },
+  {
+   "a": "lua",
+   "b": "neptuno",
+   "tipo": "conjuncao",
+   "natureza": "neutro",
+   "menor": false,
+   "orbe": 6.141,
+   "forca": 0.232,
+   "orbeMin": 6.141,
+   "orbeMax": null,
+   "aplicativo": null,
+   "certo": false
+  },
+  {
+   "a": "sol",
+   "b": "plutao",
+   "tipo": "oposicao",
+   "natureza": "tenso",
+   "menor": false,
+   "orbe": 7.691,
+   "forca": 0.039,
+   "orbeMin": 7.691,
+   "orbeMax": null,
+   "aplicativo": null,
+   "certo": false
+  },
+  {
+   "a": "venus",
+   "b": "nodo_norte",
+   "tipo": "sextil",
+   "natureza": "harmonioso",
+   "menor": false,
+   "orbe": 1.925,
+   "forca": 0.037,
+   "orbeMin": 1.925,
+   "orbeMax": null,
+   "aplicativo": null,
+   "certo": false
+  },
+  {
+   "a": "lua",
+   "b": "mercurio",
+   "tipo": "quadratura",
+   "natureza": "tenso",
+   "menor": false,
+   "orbe": 5.9,
+   "forca": 0.017,
+   "orbeMin": 5.115,
+   "orbeMax": null,
+   "aplicativo": null,
+   "certo": false
+  },
+  {
+   "a": "plutao",
+   "b": "quiron",
+   "tipo": "trigono",
+   "natureza": "harmonioso",
+   "menor": false,
+   "orbe": 2.959,
+   "forca": 0.014,
+   "orbeMin": 2.906,
+   "orbeMax": null,
+   "aplicativo": null,
+   "certo": false
+  },
+  {
+   "a": "marte",
+   "b": "neptuno",
+   "tipo": "sextil",
+   "natureza": "harmonioso",
+   "menor": false,
+   "orbe": 3.949,
+   "forca": 0.013,
+   "orbeMin": 3.571,
+   "orbeMax": null,
+   "aplicativo": null,
+   "certo": false
+  },
+  {
+   "a": "urano",
+   "b": "quiron",
+   "tipo": "oposicao",
+   "natureza": "tenso",
+   "menor": false,
+   "orbe": 3.972,
+   "forca": 0.007,
+   "orbeMin": 3.972,
+   "orbeMax": null,
+   "aplicativo": null,
+   "certo": false
+  }
+ ],
+ "elementos": {
+  "agua": {
+   "contagem": 3,
+   "pontuacao": 4.5,
+   "percentagem": 30
+  },
+  "terra": {
+   "contagem": 5,
+   "pontuacao": 8.5,
+   "percentagem": 56.7
+  },
+  "fogo": {
+   "contagem": 1,
+   "pontuacao": 2,
+   "percentagem": 13.3
+  },
+  "ar": {
+   "contagem": 0,
+   "pontuacao": 0,
+   "percentagem": 0
+  }
+ },
+ "modos": {
+  "cardinal": {
+   "contagem": 5,
+   "pontuacao": 7,
+   "percentagem": 46.7
+  },
+  "fixo": {
+   "contagem": 3,
+   "pontuacao": 6,
+   "percentagem": 40
+  },
+  "mutavel": {
+   "contagem": 1,
+   "pontuacao": 2,
+   "percentagem": 13.3
+  }
+ },
+ "polaridades": {
+  "yang": 13.3,
+  "yin": 86.7
+ },
+ "tabela": {
+  "agua": {
+   "caranguejo": [
+    {
+     "id": "jupiter",
+     "texto": "9°32′",
+     "certo": true
+    },
+    {
+     "id": "quiron",
+     "texto": "13°12′",
+     "certo": true
+    }
+   ],
+   "escorpiao": [
+    {
+     "id": "plutao",
+     "texto": "16°10′",
+     "certo": true
+    }
+   ],
+   "peixes": [
+    {
+     "id": "marte",
+     "texto": "18°18′",
+     "certo": true
+    }
+   ]
+  },
+  "terra": {
+   "touro": [
+    {
+     "id": "sol",
+     "texto": "24°21′",
+     "certo": true
+    },
+    {
+     "id": "mercurio",
+     "texto": "8°01′",
+     "certo": true
+    }
+   ],
+   "virgem": [],
+   "capricornio": [
+    {
+     "id": "lua",
+     "texto": "26°38′",
+     "certo": false
+    },
+    {
+     "id": "saturno",
+     "texto": "25°15′",
+     "certo": true
+    },
+    {
+     "id": "urano",
+     "texto": "9°11′",
+     "certo": true
+    },
+    {
+     "id": "neptuno",
+     "texto": "14°21′",
+     "certo": true
+    }
+   ]
+  },
+  "fogo": {
+   "carneiro": [
+    {
+     "id": "venus",
+     "texto": "12°46′",
+     "certo": true
+    }
+   ],
+   "leao": [
+    {
+     "id": "nodo_sul",
+     "texto": "10°15′",
+     "certo": true
+    }
+   ],
+   "sagitario": []
+  },
+  "ar": {
+   "gemeos": [],
+   "balanca": [],
+   "aquario": [
+    {
+     "id": "lua",
+     "texto": "26°38′",
+     "certo": false
+    },
+    {
+     "id": "nodo_norte",
+     "texto": "10°15′",
+     "certo": true
+    }
+   ]
+  }
+ },
+ "hemisferios": null,
+ "faseLua": {
+  "angulo": 242.292,
+  "nome": "Gibosa Minguante",
+  "iluminacao": 0.732,
+  "crescente": false,
+  "possiveis": [
+   "Gibosa Minguante",
+   "Quarto Minguante"
+  ]
+ },
+ "secto": null,
+ "regente": null,
+ "configuracoes": [
+  {
+   "tipo": "stellium_signo",
+   "signo": "capricornio",
+   "pontos": [
+    "saturno",
+    "urano",
+    "neptuno"
+   ]
+  },
+  {
+   "tipo": "quadratura_t",
+   "pontos": [
+    "jupiter",
+    "urano",
+    "venus"
+   ],
+   "apice": "venus"
+  },
+  {
+   "tipo": "quadratura_t",
+   "pontos": [
+    "jupiter",
+    "neptuno",
+    "venus"
+   ],
+   "apice": "venus"
+  }
+ ],
+ "emFalta": [
+  "fortuna",
+  "ascendente",
+  "meio_ceu"
+ ]
+}

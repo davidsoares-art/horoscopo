@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="pt-PT"><head><meta charset="utf-8">
+<title>Mapa astral</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1f3a93"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icones/icone.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icones/icone-192.png">
+<link rel="stylesheet" href="estilo.css">
+</head><body>
+<header class="band"><div class="top"><h1 id="nome">Mapa astral</h1><div class="acoes"><button id="pessoas">Pessoas</button><button id="novo">Nova pessoa</button></div></div><p id="sub"></p></header>
+<nav class="band" id="nav"><div class="scroll" id="abas"><a href="#mapa">Mapa</a><a href="#elementos">Elementos</a><a href="#aspetos">Aspetos</a><a href="#analise">Leitura</a><a href="#personalidade">Análise</a></div></nav>
+<nav class="band" id="areas" hidden><div class="scroll"><a href="#pessoas">Pessoas</a><a href="#questionarios">Questionários</a><a href="#algoritmo">Algoritmo</a></div></nav>
+<main id="vista"><p class="band espera" id="espera">A preparar o cálculo das posições…</p></main>
+<form id="form" class="band" hidden novalidate></form>
+<footer class="band"><p id="instalar" hidden>Podes instalar a app e usá-la sem internet. <button class="lig">Instalar</button></p><p>Os textos e a análise resumem o que a tradição astrológica esperaria de cada mapa. Não são uma medição da pessoa.</p><p>Posições: Swiss Ephemeris (AGPL). Locais: GeoNames (CC BY 4.0) e CP7, de Rosa Félix (GPL-3.0). Código aberto (AGPL-3.0). Tudo o que guardas fica só neste browser. <button class="lig" id="copias">Cópia de segurança</button></p><div id="zonaCopias" hidden></div></footer>
+<div id="aviso" role="status" hidden></div>
+<script type="module" src="js/app.js"></script>
+</body></html>
