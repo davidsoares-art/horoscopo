@@ -63,7 +63,7 @@ jobs:
     timeout-minutes: 30
     strategy:
       fail-fast: false
-      matrix: { api: [29, 35], vez: [1, 2, 3, 4] }
+      matrix: { api: [35], vez: [1, 2, 3, 4, 5, 6, 7, 8] }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
