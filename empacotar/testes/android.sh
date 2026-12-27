@@ -40,7 +40,7 @@ tocar() { # toca no elemento cujo texto ou descrição corresponde a $1
   done
   return 1
 }
-adb exec-out screencap -p > imagens/ecra-escolher.png
+sleep 3; adb exec-out screencap -p > imagens/ecra-escolher.png
 if ! tocar 'versao-teste.json'; then tocar 'Show roots' && sleep 1 && tocar 'Downloads' && sleep 1 && tocar 'versao-teste.json' || { adb exec-out screencap -p > imagens/falha.png; exit 1; }; fi
 espera_por $id
 node empacotar/testes/versao.mjs 9333 usar || { adb exec-out screencap -p > imagens/falha.png; adb logcat -d | grep -iE 'chromium|mapaastral|documentsui' | tail -40; exit 1; }
