@@ -10,7 +10,9 @@ const p = await ligar(porta);
 const diz = t => console.log('ok:', t);
 const foto = async nome => writeFileSync(`${pasta}/${nome}.jpg`, Buffer.from((await p.pedir('Page.captureScreenshot', { format: 'jpeg', quality: 60 })).data, 'base64'));
 
-await ate(() => p.correr(`!document.getElementById('espera')`), 'o cálculo das posições');
+try {
+  await ate(() => p.correr(`document.readyState === 'complete' && !document.getElementById('espera') && document.getElementById('vista')?.innerText.includes('Sol')`), 'o cálculo das posições');
+} catch (e) { await foto('falha'); console.log(await p.correr('document.body.innerText.slice(0, 600)'), p.erros); throw e; }
 diz('a app abriu e calculou as posições');
 console.log('   ', await p.correr('navigator.userAgent'), '| largura', await p.correr('innerWidth'), '| escala', await p.correr('devicePixelRatio'));
 assert.match(await p.correr('navigator.userAgent'), /MapaAstralApp/);

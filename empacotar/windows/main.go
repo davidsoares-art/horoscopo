@@ -8,6 +8,7 @@ import (
 	"embed"
 	"fmt"
 	"io/fs"
+	"math"
 	"mime"
 	"net/url"
 	"os"
@@ -248,7 +249,9 @@ func tratar(h, msg, w, l uintptr) uintptr {
 func aplicarEscala(h uintptr) {
 	dpi, _, _ := pGetDpiForWindow.Call(h)
 	if c := vista.GetController().GetICoreWebView2Controller3(); c != nil && dpi > 0 {
-		c.PutRasterizationScale(float64(dpi) / 96)
+		// Chamada direta: o PutRasterizationScale da biblioteca (v1.0.23) envia o
+		// endereço do número em vez do número, e a app sai com metade do tamanho.
+		c.Vtbl.PutRasterizationScale.Call(uintptr(unsafe.Pointer(c)), uintptr(math.Float64bits(float64(dpi)/96)))
 	}
 }
 
