@@ -54,10 +54,11 @@ const ctx = { get est() { return est; }, guardar: () => guardar(), avisar, parti
 /* ---------- Vistas ---------- */
 const vista = () => { const h = location.hash.slice(1); return VISTAS.includes(h) ? h : 'mapa'; };
 function pintar() {
-  $('b-pessoas').textContent = `Pessoas (${est.mapas.length})`;
+  $('b-pessoas').innerHTML = `Pessoas <span class="longo">(${est.mapas.length})</span>`;
   const form = rasc !== null; ultima = vista();
   $('form').hidden = !form; $('vista').hidden = form; const v = vista(), area = AREAS.includes(v) && (v !== 'pessoas' || est.mapas.length > 0); $('nav').hidden = form || !mapa || area; $('areas').hidden = form || !(area || !mapa);
   document.querySelectorAll('nav a').forEach(a => a.hash.slice(1) === v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  document.querySelectorAll('.acoes [data-ir]').forEach(b => !form && b.dataset.ir === v ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
   $('nav').classList.toggle('solta', v === 'personalidade');
   if (form) { $('nome').textContent = rasc.id ? 'Editar dados' : 'Nova pessoa'; $('sub').textContent = ''; return; }
   if (v === 'pessoas' && est.mapas.length) { $('nome').textContent = 'Pessoas'; $('sub').textContent = ''; vPessoas(ctx); return; }
@@ -221,8 +222,13 @@ function apagar() {
   const i = est.mapas.findIndex(x => x.id === est.ativo), [e] = est.mapas.splice(i, 1); abrir(est.mapas[Math.max(0, i - 1)]?.id); scrollTo(0, 0);
   avisar(`"${e.nome}" foi apagado.`, 'Desfazer', () => { est.mapas.splice(i, 0, e); abrir(e.id); });
 }
-$('b-pessoas').onclick = () => { rasc = null; ir('pessoas'); pintar(); scrollTo(0, 0); };
-$('ceuja').onclick = () => { rasc = null; ir('ceu'); pintar(); scrollTo(0, 0); };
+const menu = abre => { $('m-conf').hidden = !abre; $('b-conf').setAttribute('aria-expanded', String(abre)); };
+document.querySelector('.acoes').addEventListener('click', ev => { const b = ev.target.closest('[data-ir]'); if (!b) return; menu(false); rasc = null; ir(b.dataset.ir); pintar(); scrollTo(0, 0); });
+$('b-conf').onclick = () => menu($('m-conf').hidden);
+$('conf-copia').onclick = () => { menu(false); if ($('zonaCopias').hidden) $('copias').click(); $('zonaCopias').scrollIntoView({ block: 'center' }); $('t-copia').focus({ preventScroll: true }); };
+document.addEventListener('pointerdown', ev => { if (!ev.target.closest('.conf')) menu(false); });
+document.addEventListener('focusin', ev => { if (!ev.target.closest('.conf')) menu(false); });
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !$('m-conf').hidden) { menu(false); $('b-conf').focus(); } });
 $('novo').onclick = () => abrirForm();
 $('copias').onclick = () => {
   const z = $('zonaCopias'); z.hidden = !z.hidden; if (z.hidden) return;
