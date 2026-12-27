@@ -15,6 +15,8 @@ export const original = id => ORIG.get(id);
 export const chaveRegra = ([a, sa, b, sb]) => [a + (sa > 0 ? '+' : '-'), b + (sb > 0 ? '+' : '-')].sort().join('|');
 export const regrasDe = id => REGRAS0.filter(r => r[0] === id || r[2] === id);
 export const vazia = ed => !ed || (!Object.keys(ed.facetas ?? {}).length && !ed.regras?.fora?.length && !ed.regras?.novas?.length);
+/** A mesma versão, mesmo que tenha outro identificador noutro dispositivo. */
+export const igual = (a, b) => JSON.stringify([a.nome, a.criada, a.facetas, a.regras]) === JSON.stringify([b.nome, b.criada, b.facetas, b.regras]);
 export const contar = ed => Object.keys(ed?.facetas ?? {}).length + (ed?.regras?.fora?.length ?? 0) + (ed?.regras?.novas?.length ?? 0);
 
 /** A característica com as mudanças da edição. */

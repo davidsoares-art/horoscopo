@@ -80,7 +80,7 @@ async function resultado() {
   const codigo = () => codificar({ respostas: S.r, analise: c.analise, dia: S.dia, nome: $('alc').value.trim(), conhecia: S.antes, posicoes: $('pos').checked ? paraLinha(c.mapa) : null }), diz = t => $('dito').textContent = t;
   $('alc').oninput = () => { S.alc = $('alc').value; gravar(); }; $('pos').onchange = () => { S.pos = $('pos').checked; gravar(); };
   const copiar = async t => { try { await navigator.clipboard.writeText(t); diz('Copiado. Agora cola numa mensagem a quem te pediu.'); } catch { $('cod').hidden = false; $('cod').value = t; $('cod').select(); diz('Copia o texto em baixo e envia-o a quem te pediu.'); } };
-  $('env').onclick = async () => { const url = new URL('./', location.href).href.split('#')[0] + '#r=' + codigo(); if (navigator.share) try { await navigator.share({ text: 'As minhas respostas ao questionário:', url }); diz('Obrigado.'); return; } catch (e) { if (e.name === 'AbortError') return; } copiar('As minhas respostas ao questionário: ' + url); };
+  $('env').onclick = async () => { const text = 'As minhas respostas ao questionário: ' + codigo(); if (navigator.share) try { await navigator.share({ text }); diz('Obrigado.'); return; } catch (e) { if (e.name === 'AbortError') return; } copiar(text); };
   $('cop').onclick = () => copiar(codigo());
   let certo = false; $('de').onclick = () => { if (!certo) { certo = true; $('de').textContent = 'Apagar as respostas e a data? Carrega outra vez'; return; } S = novo(); try { localStorage.removeItem(CH); } catch { /* nada a apagar */ } mostra(); scrollTo(0, 0); };
 }

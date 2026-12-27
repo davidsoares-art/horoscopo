@@ -126,3 +126,5 @@ details{margin:0}details>summary{cursor:pointer;list-style:none;color:inherit;fo
 .sobre a{color:var(--forte);text-underline-offset:3px}.pos th button span:last-child{white-space:nowrap}
 @media(max-width:560px){.pos th button span:last-child{white-space:normal}.pos button{gap:4px!important}.pos td,.pos th{font-size:14.5px}.pos .grau{padding-inline-end:12px}}
 .pos td.duplo{white-space:normal!important}
+.importar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}.bt2{position:relative;display:inline-flex;align-items:center;min-height:40px;border-radius:8px;padding:6px 16px;background:var(--lapis);color:#fff;font-weight:600;cursor:pointer}.bt2:focus-within{outline:3px solid #ff8a70;outline-offset:2px}#alg-zona{margin-top:12px}#alg-zona button{margin-top:8px}
+p+.sec,.passos+.bot{margin-top:8px}@media(max-width:560px){.versoes .bot button{padding-inline:12px}}

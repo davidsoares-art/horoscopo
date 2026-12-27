@@ -4,17 +4,16 @@ import { textoDiferenca } from './tempo.js';
 import { analisar, textoAspeto } from './analise.js';
 import { painel, ligar, G, signoTxt, aspetosDe } from './posicoes.js';
 import { vCeu } from './ceu.js';
-import { vPessoas, pastas, pastaDe, pastaAberta, criarPasta, trazerPastas, opcoesPasta } from './pessoas.js';
+import { vPessoas, pastaDe, pastaAberta, criarPasta, opcoesPasta } from './pessoas.js';
 import { carregar, procurar, rotulo, ZONAS, zonaDe } from './lugares.js';
 import * as Pers from '../personalidade/paginas.js';
 import { lerPosicoes } from './colar.js';
 import * as Alg from './algoritmo.js';
 import * as V from './versoes.js';
-import { respostaValida } from './respostas.js';
-import { vQuestionarios, receber, textoRecebido } from './questionarios.js';
+import { fazerCopia, trazerCopia } from './copia.js';
 
 const $ = id => document.getElementById(id), esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-const CHAVE = 'mapa-astral:v1', VISTAS = ['mapa', 'elementos', 'aspetos', 'analise', 'personalidade', 'pessoas', 'ceu', 'questionarios', 'algoritmo', 'copia', 'sobre'], AREAS = ['pessoas', 'ceu', 'questionarios', 'algoritmo', 'copia', 'sobre'];
+const CHAVE = 'mapa-astral:v1', VISTAS = ['mapa', 'elementos', 'aspetos', 'analise', 'personalidade', 'pessoas', 'ceu', 'algoritmo', 'copia', 'sobre'], AREAS = ['pessoas', 'ceu', 'algoritmo', 'copia', 'sobre'];
 const EXEMPLO = { id: 'exemplo-pessoa', tipo: 'nascimento', nome: 'Fernando Pessoa (exemplo)', data: '1888-06-13', hora: '15:20', local: { nome: 'Lisboa, Portugal', lat: 38.725, lon: -9.15, fuso: 'Europe/Lisbon' }, casas: 'W', nodo: 'verdadeiro' };
 const feitos = new Map(); // mapa e análise já calculados, por pessoa
 let est = { mapas: [EXEMPLO], ativo: EXEMPLO.id }, mapa = null, sel = null, menores = false, rasc = null, guardaOk = true, relogio, ultima = '';
@@ -48,8 +47,13 @@ async function partilhar(texto, feito, mensagem) {
   try { await navigator.clipboard.writeText(texto); avisar(feito); } catch { abrirCopia(texto); }
 }
 /** Quando não dá para copiar, mostra o texto para copiar à mão. */
-function abrirCopia(texto) { $('zonaCopias').hidden = false; $('zonaCopias').innerHTML = '<label for="t-copia">Copia este texto</label><textarea id="t-copia" readonly></textarea>'; $('t-copia').value = texto; $('t-copia').focus(); $('t-copia').select(); }
-const ctx = { get est() { return est; }, guardar: () => guardar(), avisar, partilhar, mapa: () => mapa, mapaDe, repintar: () => pintar(), abrirPessoa: (id, onde) => { if (onde === 'editar') { abrirForm(est.mapas.find(x => x.id === id)); return; } ir(onde); abrir(id); scrollTo(0, 0); } };
+function abrirCopia(texto, titulo = 'Copia este texto') { $('zonaCopias').hidden = false; $('zonaCopias').innerHTML = `<label for="t-copia">${titulo}</label><textarea id="t-copia" readonly></textarea>`; $('t-copia').value = texto; $('t-copia').focus(); $('t-copia').select(); }
+/** Guarda um texto como ficheiro. Dentro do Claude os ficheiros não passam, por isso lá só há Copiar. */
+function ficheiro(texto, nome) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([texto], { type: 'application/json' }));
+  a.download = `algoritmo-${nome.normalize('NFD').replace(/[^\w ]/g, '').trim().replace(/\s+/g, '-').toLowerCase() || 'versao'}.json`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+}
+const ctx = { get est() { return est; }, guardar: () => guardar(), avisar, partilhar, ficheiro: window.claude ? null : ficheiro, mapa: () => mapa, mapaDe, repintar: () => pintar(), abrirPessoa: (id, onde) => { if (onde === 'editar') { abrirForm(est.mapas.find(x => x.id === id)); return; } ir(onde); abrir(id); scrollTo(0, 0); } };
 
 /* ---------- Vistas ---------- */
 const vista = () => { const h = location.hash.slice(1); return VISTAS.includes(h) ? h : 'ceu'; };
@@ -65,8 +69,7 @@ function pintar() {
   if (v === 'ceu') { vCeu(ctx); return; }
   if (v === 'copia') { $('nome').textContent = 'Cópia de segurança'; $('sub').textContent = ''; vCopia(); return; }
   if (v === 'sobre') { $('nome').textContent = 'Sobre a app'; $('sub').textContent = ''; $('vista').innerHTML = SOBRE; return; }
-  if (v === 'questionarios') { $('nome').textContent = 'Questionários'; $('sub').textContent = 'O que as pessoas respondem, comparado com o mapa delas'; vQuestionarios(ctx); return; }
-  if (v === 'algoritmo') { $('nome').textContent = 'Algoritmo'; $('sub').textContent = 'As regras que passam do mapa para a personalidade'; Alg.vAlgoritmo(ctx); return; }
+  if (v === 'algoritmo') { $('nome').textContent = 'Versão do algoritmo'; $('sub').textContent = 'As regras que passam do mapa para a personalidade'; vVersoes(); return; }
   if (!mapa) { $('nome').textContent = 'Mapa astral'; $('sub').textContent = ''; $('vista').innerHTML = '<section class="band"><h2>Ainda não há ninguém guardado</h2><p>Carrega em "Nova pessoa" e usa a data, a hora e o local de nascimento, ou escreve as posições do mapa.</p></section>'; return; }
   const n = mapa.nascimento, e = pessoa();
   $('nome').textContent = mapa.nome;
@@ -160,7 +163,7 @@ function desenharForm(erro = '') {
   <div class="lug dois"><label for="f-local">Cidade, vila ou aldeia</label><input id="f-local" role="combobox" aria-expanded="false" aria-controls="lista" autocomplete="off" placeholder="Começa a escrever o nome" value="${esc(l.nome)}"><div id="lista" role="listbox" hidden></div></div></div><p class="nota" id="n-local" role="status"></p>
   <details><summary>Coordenadas, fuso e opções de cálculo</summary><div class="linhaf"><div><label for="f-lat">Latitude (sul é negativo)</label><input id="f-lat" inputmode="text" value="${esc(l.lat)}"></div><div><label for="f-lon">Longitude (oeste é negativo)</label><input id="f-lon" inputmode="text" value="${esc(l.lon)}"></div><div><label for="f-fuso">Fuso horário</label><input id="f-fuso" value="${esc(l.fuso)}" placeholder="Europe/Lisbon"></div>
   <div><label for="f-dif">Diferença para UTC (opcional)</label><input id="f-dif" value="${esc(r.diferencaUtc)}" placeholder="automática"></div><div><label for="f-casas">Sistema de casas</label><select id="f-casas">${Object.entries(CASAS).map(([k, n]) => `<option value="${k}"${k === (r.casas ?? 'W') ? ' selected' : ''}>${n}</option>`).join('')}</select></div><div><label for="f-nodo">Nodo lunar</label><select id="f-nodo"><option value="verdadeiro">Verdadeiro</option><option value="medio"${r.nodo === 'medio' ? ' selected' : ''}>Médio</option></select></div></div></details>`}</fieldset>
-  ${r.id || window.claude ? '' : '<p class="nota" style="margin-bottom:12px">Queres comparar as respostas da pessoa com o mapa? <a href="questionario.html">Faz o questionário</a> antes de o abrir.</p>'}<p id="erro" role="alert">${esc(erro)}</p><div class="bot"><button type="submit">${r.id ? 'Guardar' : 'Guardar e ver o mapa'}</button><button type="button" class="sec" id="cancelar">Cancelar</button></div>`;
+  <p id="erro" role="alert">${esc(erro)}</p><div class="bot"><button type="submit">${r.id ? 'Guardar' : 'Guardar e ver o mapa'}</button><button type="button" class="sec" id="cancelar">Cancelar</button></div>`;
   const novaPasta = () => { $('f-pastan').hidden = $('f-pasta').value !== '+'; }; if (r.pasta === '+') { $('f-pasta').value = '+'; $('f-pastan').value = r.pastaNome ?? ''; } novaPasta();
   $('f-pasta').onchange = () => { novaPasta(); if ($('f-pasta').value === '+') $('f-pastan').focus(); };
   const muda = t => { lerForm(); rasc.tipo = t; desenharForm(); $(t === 'manual' ? 'm-m' : 'm-n').focus(); };
@@ -233,21 +236,16 @@ document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !$('m-co
 $('novo').onclick = () => abrirForm();
 const SOBRE = `<section class="band sobre"><h2>O que a app diz</h2><p>Os textos e a análise resumem o que a tradição astrológica esperaria de cada mapa. Não são uma medição da pessoa.</p></section>
   <section class="band sobre"><h2>Licenças e créditos</h2><p>Posições dos planetas: Swiss Ephemeris, da Astrodienst AG (AGPL-3.0).</p><p>Locais: GeoNames (CC BY 4.0) e CP7, de Rosa Félix (GPL-3.0).</p><p>Letras: Figtree e Young Serif (SIL OFL 1.1). Símbolos: DejaVu Sans.</p><p>O código da app é aberto (AGPL-3.0): <a href="https://github.com/davidsoares-art/horoscopo" target="_blank" rel="noopener">ver o código</a>.</p></section>`;
+function vVersoes() {
+  const q = est.resp?.length ?? 0, d = !!est.alg.rascunho && !V.vazia(est.alg.rascunho), tens = [q && `${q} ${q === 1 ? 'resposta' : 'respostas'}`, d && 'um rascunho de pesos'].filter(Boolean).join(' e ');
+  $('vista').innerHTML = `<div id="ver-lista"></div>${tens ? `<section class="band"><h2>Questionários e pesos</h2><p>Passaram para a página de calibração, no Claude. Ainda tens aqui ${tens}: copia tudo em "Cópia de segurança" e cola nessa página.</p><button class="sec" id="ver-copia">Abrir a cópia de segurança</button></section>` : ''}`;
+  Alg.versoes(ctx, $('ver-lista')); if (tens) $('ver-copia').onclick = () => { ir('copia'); pintar(); scrollTo(0, 0); };
+}
 function vCopia() {
-  const z = $('vista');
-  z.innerHTML = `<section class="band"><p>Tudo o que guardas fica só neste dispositivo. A cópia leva as pessoas, as pastas, as respostas e as versões do algoritmo.</p><label for="t-copia">Copia este texto para outro dispositivo, ou cola aqui uma cópia e escolhe Importar.</label><textarea id="t-copia" spellcheck="false"></textarea><div class="bot"><button class="sec" id="b-copiar">Copiar</button><button class="sec" id="b-importar">Importar</button></div></section>`;
-  $('t-copia').value = JSON.stringify({ formato: 'mapa-astral-copia/1', mapas: est.mapas, pastas: pastas(est), respostas: est.resp ?? [], versoes: (est.alg?.versoes ?? []).map(({ cal, ref, ...v }) => ({ formato: V.FORMATO, ...v })) });
+  $('vista').innerHTML = `<section class="band"><p>Tudo o que guardas fica só neste dispositivo. A cópia leva as pessoas, as pastas, as versões do algoritmo e as respostas a questionários.</p><label for="t-copia">Copia este texto para outro dispositivo, ou cola aqui uma cópia e escolhe Importar.</label><textarea id="t-copia" spellcheck="false"></textarea><div class="bot"><button class="sec" id="b-copiar">Copiar</button><button class="sec" id="b-importar">Importar</button></div></section>`;
+  $('t-copia').value = fazerCopia(est);
   $('b-copiar').onclick = async () => { try { await navigator.clipboard.writeText($('t-copia').value); avisar('Cópia feita.'); } catch { $('t-copia').select(); avisar('Seleciona e copia o texto.'); } };
-  $('b-importar').onclick = () => {
-    try {
-      const c = JSON.parse($('t-copia').value); if (!Array.isArray(c.mapas)) throw 0;
-      for (const m of c.mapas) calcular(m); const para = trazerPastas(est, c.pastas);
-      let n = 0; for (const m of c.mapas) { const novo = { ...m, id: String(m.id), nome: String(m.nome) }, i = est.mapas.findIndex(x => x.id === novo.id); novo.pasta = para(m.pasta) ?? (est.mapas[i] && pastaDe(est, est.mapas[i])); if (!novo.pasta) delete novo.pasta; if (i < 0) est.mapas.push(novo); else est.mapas[i] = novo; n++; }
-      let q = 0, w = 0; est.resp ??= []; for (const r of c.respostas ?? []) if (respostaValida(r) && !est.resp.some(x => x.id === r.id)) { est.resp.push(r); q++; }
-      for (const v of c.versoes ?? []) if (typeof v?.id === 'string' && /^\w+$/.test(v.id) && !est.alg.versoes.some(x => x.id === v.id)) { est.alg.versoes.push({ id: v.id, ...V.ler(v).ed }); w++; }
-      abrir(est.ativo ?? est.mapas[0]?.id); avisar([[n, 'pessoa', 'pessoas'], [q, 'resposta', 'respostas'], [w, 'versão do algoritmo', 'versões do algoritmo']].filter(x => x[0]).map(([k, a, b]) => `${k} ${k === 1 ? a : b}`).join(', ') + ' trazidas da cópia.');
-    } catch { avisar('Esse texto não é uma cópia válida desta app.'); }
-  };
+  $('b-importar').onclick = async () => { let t; try { t = trazerCopia(est, $('t-copia').value, calcular); } catch { avisar('Esse texto não é uma cópia válida desta app.'); return; } const erro = await Alg.preparar(est, guardar); abrir(est.ativo ?? est.mapas[0]?.id); avisar(erro || t); };
 }
 addEventListener('hashchange', () => { if (location.hash.startsWith('#r=')) { location.reload(); return; }  if (rasc) rasc = null; else if (ultima === vista()) return; pintar(); scrollTo(0, 0); });
 window.claude?.hot?.snapshot?.(() => { if (rasc) lerForm(); return { rasc, sel }; });
@@ -258,8 +256,10 @@ addEventListener('beforeinstallprompt', e => e.preventDefault());
 async function comecar(d) {
   try { await iniciar(); } catch (e) { console.error(e); $('espera').textContent = 'Não foi possível carregar o motor de cálculo. Confirma a ligação e recarrega a página.'; return; }
   const erro = await Alg.preparar(est, guardar), cod = location.hash.match(/^#r=(MQ1\..+)$/);
-  if (cod) { const x = receber(est, cod[1]); guardar(); history.replaceState(null, '', location.pathname + location.search + '#questionarios'); avisar(textoRecebido(x)); }
-  abrir(est.ativo); if (erro) avisar(erro); if (d?.rasc) { rasc = d.rasc; pintar(); desenharForm(); }
+  if (cod) history.replaceState(null, '', location.pathname + location.search);
+  abrir(est.ativo); if (erro) avisar(erro);
+  if (cod) abrirCopia(cod[1], 'Isto é uma resposta ao questionário. Copia-a e cola-a na página de calibração, em "Juntar respostas".');
+  if (d?.rasc) { rasc = d.rasc; pintar(); desenharForm(); }
 }
 if (window.claude?.hot?.ready) window.claude.hot.ready(comecar); else comecar(window.claude?.hot?.data);
 if ('serviceWorker' in navigator && window.top === window && !window.claude) {
