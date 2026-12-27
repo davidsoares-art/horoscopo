@@ -15,7 +15,7 @@ espera_por() { for _ in $(seq 20); do em_cima | grep -qiE "$1" && return 0; slee
 if [ "${WEBVIEW_ANTIGO:-}" = sim ]; then # o emulador do Android 10 traz um WebView de 2019
   adb shell am start -W -n $id/.MainActivity; sleep 3
   mkdir -p imagens; adb exec-out screencap -p > imagens/ecra.png
-  adb shell uiautomator dump /sdcard/e.xml; adb exec-out cat /sdcard/e.xml | grep -q 'Android System WebView'
+  adb shell uiautomator dump /data/local/tmp/e.xml; adb exec-out cat /data/local/tmp/e.xml | grep -q 'Android System WebView'
   echo 'ok: com um WebView antigo, a app pede para o atualizar em vez de abrir em branco'; exit 0
 fi
 abrir
@@ -24,7 +24,7 @@ adb exec-out screencap -p > imagens/ecra.png
 node empacotar/testes/descarregar.mjs 9333
 espera_por documentsui; echo 'ok: exportar abre a escolha do sítio onde gravar'
 sleep 2; adb exec-out screencap -p > imagens/gravar.png
-adb shell input keyevent BACK; sleep 1; em_cima | grep -q $id || adb shell input keyevent BACK
+for _ in 1 2 3 4; do adb shell input keyevent BACK; sleep 2; em_cima | grep -q $id && break; done # fecha o teclado e depois a janela
 espera_por $id
 # Importa a versão de teste como faria uma pessoa: Escolher ficheiro, Transferências, tocar no ficheiro.
 adb push -q empacotar/testes/versao-teste.json /sdcard/Download/versao-teste.json
@@ -32,9 +32,10 @@ node empacotar/testes/versao.mjs 9333 carregar
 espera_por documentsui; echo 'ok: importar abre a escolha do ficheiro'
 tocar() { # toca no elemento cujo texto ou descrição corresponde a $1
   local xy
+  # Fora do cartão: um ficheiro aí apareceria nos Recentes, no lugar do que se quer tocar.
   for _ in $(seq 8); do
-    adb shell uiautomator dump /sdcard/e.xml > /dev/null 2>&1 || true
-    xy=$(adb exec-out cat /sdcard/e.xml | grep -oP "<node[^>]*(text|content-desc)=\"$1\"[^>]*bounds=\"\K[^\"]*" | tail -1 | sed -E 's/\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]/\1 \2 \3 \4/')
+    adb shell uiautomator dump /data/local/tmp/e.xml > /dev/null 2>&1 || true
+    xy=$(adb exec-out cat /data/local/tmp/e.xml | grep -oP "<node[^>]*(text|content-desc)=\"$1\"[^>]*bounds=\"\K[^\"]*" | tail -1 | sed -E 's/\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]/\1 \2 \3 \4/')
     if [ -n "$xy" ]; then set -- $xy; adb shell input tap $((($1 + $3) / 2)) $((($2 + $4) / 2)); return 0; fi
     sleep 1
   done
