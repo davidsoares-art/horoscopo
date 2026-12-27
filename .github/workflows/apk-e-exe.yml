@@ -63,7 +63,7 @@ jobs:
     timeout-minutes: 30
     strategy:
       fail-fast: false
-      matrix: { api: [29, 35] }
+      matrix: { api: [29, 35], vez: [1, 2, 3, 4] }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -83,4 +83,4 @@ jobs:
         if: always()
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: "android-${{ matrix.api }}", path: imagens }
+        with: { name: "android-${{ matrix.api }}-${{ matrix.vez }}", path: imagens }

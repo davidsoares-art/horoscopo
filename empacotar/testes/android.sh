@@ -42,7 +42,7 @@ tocar() { # toca no elemento cujo texto ou descrição corresponde a $1
 }
 if ! tocar 'versao-teste.json'; then tocar 'Show roots' && sleep 1 && tocar 'Downloads' && sleep 1 && tocar 'versao-teste.json' || { adb exec-out screencap -p > imagens/falha.png; exit 1; }; fi
 espera_por $id
-node empacotar/testes/versao.mjs 9333 usar
+node empacotar/testes/versao.mjs 9333 usar || { adb exec-out screencap -p > imagens/falha.png; adb logcat -d | grep -iE 'chromium|mapaastral|documentsui' | tail -40; exit 1; }
 adb exec-out screencap -p > imagens/ecra-versoes.png
 # O WebView grava com alguns segundos de atraso; sai-se da app como uma pessoa e só depois se fecha.
 adb shell input keyevent HOME; sleep 6
