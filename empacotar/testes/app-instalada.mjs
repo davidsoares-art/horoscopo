@@ -8,7 +8,7 @@ const [porta, pasta, segunda] = process.argv.slice(2);
 mkdirSync(pasta, { recursive: true });
 const p = await ligar(porta);
 const diz = t => console.log('ok:', t);
-const foto = async nome => writeFileSync(`${pasta}/${nome}.png`, Buffer.from((await p.pedir('Page.captureScreenshot')).data, 'base64'));
+const foto = async nome => writeFileSync(`${pasta}/${nome}.jpg`, Buffer.from((await p.pedir('Page.captureScreenshot', { format: 'jpeg', quality: 60 })).data, 'base64'));
 
 await ate(() => p.correr(`!document.getElementById('espera')`), 'o cálculo das posições');
 diz('a app abriu e calculou as posições');

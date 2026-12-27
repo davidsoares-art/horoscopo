@@ -127,7 +127,8 @@ func main() {
 		return
 	}
 
-	if v, err := webviewloader.GetAvailableCoreWebView2BrowserVersionString(""); err != nil || v == "" {
+	versao, err := webviewloader.GetAvailableCoreWebView2BrowserVersionString("")
+	if err != nil || versao == "" {
 		r, _ := windows.MessageBox(0, u16("Falta o Microsoft Edge WebView2, um componente gratuito do Windows.\n\nQueres abrir a página da Microsoft para o instalar? Depois volta a abrir o Mapa astral."), u16(titulo), windows.MB_YESNO|windows.MB_ICONINFORMATION)
 		if r == 6 { // Sim
 			abrirFora(descarregarWebView2)
@@ -155,11 +156,8 @@ func main() {
 	if d, err := vista.GetSettings(); err == nil {
 		d.PutIsStatusBarEnabled(false)
 		d.PutAreDevToolsEnabled(false)
-		if s := d.GetICoreWebView2Settings2(); s != nil {
-			if ua, err := s.GetUserAgent(); err == nil {
-				s.PutUserAgent(ua + " MapaAstralApp/windows")
-			}
-		}
+		n, _, _ := strings.Cut(versao, ".")
+		d.PutUserAgent("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/" + n + ".0.0.0 Safari/537.36 Edg/" + n + ".0.0.0 MapaAstralApp/windows")
 	}
 	vista.SetBackgroundColour(0x1f, 0x3a, 0x93, 255)
 	vista.Init(guiao)
