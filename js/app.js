@@ -14,7 +14,7 @@ import { respostaValida } from './respostas.js';
 import { vQuestionarios, receber, textoRecebido } from './questionarios.js';
 
 const $ = id => document.getElementById(id), esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-const CHAVE = 'mapa-astral:v1', VISTAS = ['mapa', 'elementos', 'aspetos', 'analise', 'personalidade', 'pessoas', 'ceu', 'questionarios', 'algoritmo'], AREAS = ['pessoas', 'ceu', 'questionarios', 'algoritmo'];
+const CHAVE = 'mapa-astral:v1', VISTAS = ['mapa', 'elementos', 'aspetos', 'analise', 'personalidade', 'pessoas', 'ceu', 'questionarios', 'algoritmo', 'copia', 'sobre'], AREAS = ['pessoas', 'ceu', 'questionarios', 'algoritmo', 'copia', 'sobre'];
 const EXEMPLO = { id: 'exemplo-pessoa', tipo: 'nascimento', nome: 'Fernando Pessoa (exemplo)', data: '1888-06-13', hora: '15:20', local: { nome: 'Lisboa, Portugal', lat: 38.725, lon: -9.15, fuso: 'Europe/Lisbon' }, casas: 'W', nodo: 'verdadeiro' };
 const feitos = new Map(); // mapa e análise já calculados, por pessoa
 let est = { mapas: [EXEMPLO], ativo: EXEMPLO.id }, mapa = null, sel = null, menores = false, rasc = null, guardaOk = true, relogio, ultima = '';
@@ -52,17 +52,19 @@ function abrirCopia(texto) { $('zonaCopias').hidden = false; $('zonaCopias').inn
 const ctx = { get est() { return est; }, guardar: () => guardar(), avisar, partilhar, mapa: () => mapa, mapaDe, repintar: () => pintar(), abrirPessoa: (id, onde) => { if (onde === 'editar') { abrirForm(est.mapas.find(x => x.id === id)); return; } ir(onde); abrir(id); scrollTo(0, 0); } };
 
 /* ---------- Vistas ---------- */
-const vista = () => { const h = location.hash.slice(1); return VISTAS.includes(h) ? h : 'mapa'; };
+const vista = () => { const h = location.hash.slice(1); return VISTAS.includes(h) ? h : 'ceu'; };
 function pintar() {
   $('b-pessoas').innerHTML = `Pessoas <span class="longo">(${est.mapas.length})</span>`;
   const form = rasc !== null; ultima = vista();
-  $('form').hidden = !form; $('vista').hidden = form; const v = vista(), area = AREAS.includes(v) && (v !== 'pessoas' || est.mapas.length > 0); $('nav').hidden = form || !mapa || area; $('areas').hidden = form || !(area || !mapa);
+  $('zonaCopias').hidden = true; $('form').hidden = !form; $('vista').hidden = form; const v = vista(), area = AREAS.includes(v) && (v !== 'pessoas' || est.mapas.length > 0); $('nav').hidden = form || !mapa || area; $('areas').hidden = form || !(area || !mapa);
   document.querySelectorAll('nav a').forEach(a => a.hash.slice(1) === v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   document.querySelectorAll('.acoes [data-ir]').forEach(b => !form && b.dataset.ir === v ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
   $('nav').classList.toggle('solta', v === 'personalidade');
   if (form) { $('nome').textContent = rasc.id ? 'Editar dados' : 'Nova pessoa'; $('sub').textContent = ''; return; }
   if (v === 'pessoas' && est.mapas.length) { $('nome').textContent = 'Pessoas'; $('sub').textContent = ''; vPessoas(ctx); return; }
   if (v === 'ceu') { vCeu(ctx); return; }
+  if (v === 'copia') { $('nome').textContent = 'Cópia de segurança'; $('sub').textContent = ''; vCopia(); return; }
+  if (v === 'sobre') { $('nome').textContent = 'Sobre a app'; $('sub').textContent = ''; $('vista').innerHTML = SOBRE; return; }
   if (v === 'questionarios') { $('nome').textContent = 'Questionários'; $('sub').textContent = 'O que as pessoas respondem, comparado com o mapa delas'; vQuestionarios(ctx); return; }
   if (v === 'algoritmo') { $('nome').textContent = 'Algoritmo'; $('sub').textContent = 'As regras que passam do mapa para a personalidade'; Alg.vAlgoritmo(ctx); return; }
   if (!mapa) { $('nome').textContent = 'Mapa astral'; $('sub').textContent = ''; $('vista').innerHTML = '<section class="band"><h2>Ainda não há ninguém guardado</h2><p>Carrega em "Nova pessoa" e usa a data, a hora e o local de nascimento, ou escreve as posições do mapa.</p></section>'; return; }
@@ -225,14 +227,15 @@ function apagar() {
 const menu = abre => { $('m-conf').hidden = !abre; $('b-conf').setAttribute('aria-expanded', String(abre)); };
 document.querySelector('.acoes').addEventListener('click', ev => { const b = ev.target.closest('[data-ir]'); if (!b) return; menu(false); rasc = null; ir(b.dataset.ir); pintar(); scrollTo(0, 0); });
 $('b-conf').onclick = () => menu($('m-conf').hidden);
-$('conf-copia').onclick = () => { menu(false); if ($('zonaCopias').hidden) $('copias').click(); $('zonaCopias').scrollIntoView({ block: 'center' }); $('t-copia').focus({ preventScroll: true }); };
 document.addEventListener('pointerdown', ev => { if (!ev.target.closest('.conf')) menu(false); });
 document.addEventListener('focusin', ev => { if (!ev.target.closest('.conf')) menu(false); });
 document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !$('m-conf').hidden) { menu(false); $('b-conf').focus(); } });
 $('novo').onclick = () => abrirForm();
-$('copias').onclick = () => {
-  const z = $('zonaCopias'); z.hidden = !z.hidden; if (z.hidden) return;
-  z.innerHTML = `<label for="t-copia">Copia este texto para outro dispositivo, ou cola aqui uma cópia e escolhe Importar.</label><textarea id="t-copia" spellcheck="false"></textarea><div class="bot"><button class="sec" id="b-copiar">Copiar</button><button class="sec" id="b-importar">Importar</button></div>`;
+const SOBRE = `<section class="band sobre"><h2>O que a app diz</h2><p>Os textos e a análise resumem o que a tradição astrológica esperaria de cada mapa. Não são uma medição da pessoa.</p></section>
+  <section class="band sobre"><h2>Licenças e créditos</h2><p>Posições dos planetas: Swiss Ephemeris, da Astrodienst AG (AGPL-3.0).</p><p>Locais: GeoNames (CC BY 4.0) e CP7, de Rosa Félix (GPL-3.0).</p><p>Letras: Figtree e Young Serif (SIL OFL 1.1). Símbolos: DejaVu Sans.</p><p>O código da app é aberto (AGPL-3.0): <a href="https://github.com/davidsoares-art/horoscopo" target="_blank" rel="noopener">ver o código</a>.</p></section>`;
+function vCopia() {
+  const z = $('vista');
+  z.innerHTML = `<section class="band"><p>Tudo o que guardas fica só neste dispositivo. A cópia leva as pessoas, as pastas, as respostas e as versões do algoritmo.</p><label for="t-copia">Copia este texto para outro dispositivo, ou cola aqui uma cópia e escolhe Importar.</label><textarea id="t-copia" spellcheck="false"></textarea><div class="bot"><button class="sec" id="b-copiar">Copiar</button><button class="sec" id="b-importar">Importar</button></div></section>`;
   $('t-copia').value = JSON.stringify({ formato: 'mapa-astral-copia/1', mapas: est.mapas, pastas: pastas(est), respostas: est.resp ?? [], versoes: (est.alg?.versoes ?? []).map(({ cal, ref, ...v }) => ({ formato: V.FORMATO, ...v })) });
   $('b-copiar').onclick = async () => { try { await navigator.clipboard.writeText($('t-copia').value); avisar('Cópia feita.'); } catch { $('t-copia').select(); avisar('Seleciona e copia o texto.'); } };
   $('b-importar').onclick = () => {
@@ -245,15 +248,12 @@ $('copias').onclick = () => {
       abrir(est.ativo ?? est.mapas[0]?.id); avisar([[n, 'pessoa', 'pessoas'], [q, 'resposta', 'respostas'], [w, 'versão do algoritmo', 'versões do algoritmo']].filter(x => x[0]).map(([k, a, b]) => `${k} ${k === 1 ? a : b}`).join(', ') + ' trazidas da cópia.');
     } catch { avisar('Esse texto não é uma cópia válida desta app.'); }
   };
-};
+}
 addEventListener('hashchange', () => { if (location.hash.startsWith('#r=')) { location.reload(); return; }  if (rasc) rasc = null; else if (ultima === vista()) return; pintar(); scrollTo(0, 0); });
 window.claude?.hot?.snapshot?.(() => { if (rasc) lerForm(); return { rasc, sel }; });
 
-/* ---------- Instalar ---------- */
-let convite = null; const instalada = () => matchMedia('(display-mode: standalone)').matches;
-addEventListener('beforeinstallprompt', e => { e.preventDefault(); convite = e; $('instalar').hidden = instalada(); });
-addEventListener('appinstalled', () => { convite = null; $('instalar').hidden = true; avisar('App instalada.'); });
-$('instalar').querySelector('button').onclick = async () => { if (!convite) return; convite.prompt(); await convite.userChoice; convite = null; $('instalar').hidden = true; };
+// Sem convite de instalação do browser por cima da app.
+addEventListener('beforeinstallprompt', e => e.preventDefault());
 
 async function comecar(d) {
   try { await iniciar(); } catch (e) { console.error(e); $('espera').textContent = 'Não foi possível carregar o motor de cálculo. Confirma a ligação e recarrega a página.'; return; }

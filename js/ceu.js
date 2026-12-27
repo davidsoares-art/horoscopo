@@ -31,7 +31,7 @@ export function vCeu(c) {
 }
 /** De minuto a minuto, só com o ecrã à vista e sem interromper quem está a mexer. */
 function atualizar() {
-  clearTimeout(relogio); if (quando || location.hash !== '#ceu' || !$('c-quando')) return;
+  clearTimeout(relogio); if (quando || !$('c-quando')) return;
   if (document.hidden) return; // volta a acertar quando o ecrã reaparecer
   if ($('vista').contains(document.activeElement)) { relogio = setTimeout(atualizar, 60000); return; }
   ctx.repintar();
