@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nome">Mapa astral</string>
+    <color name="lapis">#1f3a93</color>
+    <color name="fundo">#ffffff</color>
+    <style name="App" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/lapis</item>
+        <item name="android:colorAccent">@color/lapis</item>
+        <item name="android:statusBarColor">@color/lapis</item>
+        <item name="android:navigationBarColor">@color/fundo</item>
+    </style>
+</resources>

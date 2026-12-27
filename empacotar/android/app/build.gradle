@@ -1,0 +1,52 @@
+plugins { id 'com.android.application' }
+
+def versao = file('../../versao.txt').text.trim()
+def (maior, menor, correcao) = versao.tokenize('.')*.toInteger()
+
+// A chave de assinatura vive fora do repositório: ASSINATURA aponta para um
+// ficheiro .properties com ficheiro, senha e nome. Sem ela, só há versão de teste.
+def assinatura = new Properties()
+if (System.getenv('ASSINATURA')) file(System.getenv('ASSINATURA')).withInputStream { assinatura.load(it) }
+
+android {
+    namespace 'io.github.davidsoares_art.mapaastral'
+    compileSdk 36
+
+    defaultConfig {
+        // NÃO MUDAR: outro identificador seria outra app, sem as pessoas guardadas.
+        applicationId 'io.github.davidsoares_art.mapaastral'
+        minSdk 26
+        targetSdk 36
+        versionCode maior * 10000 + menor * 100 + correcao
+        versionName versao
+    }
+
+    signingConfigs {
+        if (assinatura) definitiva {
+            storeFile new File(file(System.getenv('ASSINATURA')).parentFile, assinatura.ficheiro)
+            storePassword assinatura.senha
+            keyAlias assinatura.nome
+            keyPassword assinatura.senha
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (assinatura) signingConfig signingConfigs.definitiva
+        }
+    }
+
+    // Os ficheiros web, copiados por ../preparar.mjs, ficam em assets/web/.
+    sourceSets.main.assets.srcDirs = [layout.buildDirectory.dir('assets-web').get().asFile]
+    lint { checkReleaseBuilds false }
+    dependenciesInfo { includeInApk false }
+}
+
+def copiarWeb = tasks.register('copiarWeb', Sync) {
+    from '../../web'
+    into layout.buildDirectory.dir('assets-web/web')
+}
+tasks.named('preBuild') { dependsOn copiarWeb }
+
+dependencies { implementation 'androidx.webkit:webkit:1.14.0' }
