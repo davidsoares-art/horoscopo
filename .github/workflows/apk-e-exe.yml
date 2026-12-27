@@ -29,6 +29,8 @@ jobs:
             if ($vez -eq 1) { node empacotar/testes/app-instalada.mjs 9333 imagens }
             else { node empacotar/testes/app-instalada.mjs 9333 imagens --segunda }
             if ($LASTEXITCODE) { exit 1 }
+            $passos = if ($vez -eq 1) { @('ficheiro', 'usar') } else { @('confirmar') }
+            foreach ($q in $passos) { node empacotar/testes/versao.mjs 9333 $q "$pwd\empacotar\testes\versao-teste.json"; if ($LASTEXITCODE) { exit 1 } }
             if ($vez -eq 1) {
               node empacotar/testes/descarregar.mjs 9333; if ($LASTEXITCODE) { exit 1 }
               Start-Sleep 3

@@ -20,12 +20,27 @@ espera_por documentsui; echo 'ok: exportar abre a escolha do sítio onde gravar'
 sleep 2; adb exec-out screencap -p > imagens/gravar.png
 adb shell input keyevent BACK; sleep 1; em_cima | grep -q $id || adb shell input keyevent BACK
 espera_por $id
-node empacotar/testes/escolher.mjs 9333
+# Importa a versão de teste como faria uma pessoa: Escolher ficheiro, Transferências, tocar no ficheiro.
+adb push -q empacotar/testes/versao-teste.json /sdcard/Download/versao-teste.json
+node empacotar/testes/versao.mjs 9333 carregar
 espera_por documentsui; echo 'ok: importar abre a escolha do ficheiro'
-adb shell input keyevent BACK; sleep 1; em_cima | grep -q $id || adb shell input keyevent BACK
+tocar() { # toca no elemento cujo texto ou descrição corresponde a $1
+  local xy
+  for _ in $(seq 8); do
+    adb shell uiautomator dump /sdcard/e.xml > /dev/null 2>&1 || true
+    xy=$(adb exec-out cat /sdcard/e.xml | grep -oP "<node[^>]*(text|content-desc)=\"$1\"[^>]*bounds=\"\K[^\"]*" | tail -1 | sed -E 's/\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]/\1 \2 \3 \4/')
+    if [ -n "$xy" ]; then set -- $xy; adb shell input tap $((($1 + $3) / 2)) $((($2 + $4) / 2)); return 0; fi
+    sleep 1
+  done
+  return 1
+}
+if ! tocar 'versao-teste.json'; then tocar 'Show roots' && sleep 1 && tocar 'Downloads' && sleep 1 && tocar 'versao-teste.json' || { adb exec-out screencap -p > imagens/falha.png; exit 1; }; fi
 espera_por $id
+node empacotar/testes/versao.mjs 9333 usar
+adb exec-out screencap -p > imagens/ecra-versoes.png
 adb shell am force-stop $id
 abrir
 node empacotar/testes/app-instalada.mjs 9333 imagens --segunda
+node empacotar/testes/versao.mjs 9333 confirmar
 if adb logcat -d | grep -E "FATAL EXCEPTION" -A8 | grep "$id"; then echo 'A app foi abaixo'; exit 1; fi
 echo 'ok: sem falhas do sistema'
