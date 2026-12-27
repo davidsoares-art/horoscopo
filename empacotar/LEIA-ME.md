@@ -22,6 +22,6 @@ Mudar um destes faz a app abrir sem os dados guardados.
 
 ## Testes
 
-`.github/workflows/apk-e-exe.yml` constrói os dois e abre-os num Windows e em dois Android de teste (10 e 15): abrir, percorrer os ecrãs, gravar um ficheiro, importar e usar uma versão do algoritmo, fechar e voltar a abrir com os dados no sítio. O APK desses testes não leva a assinatura definitiva.
+`.github/workflows/apk-e-exe.yml` constrói os dois e abre-os num Windows e num Android 15 de teste: abrir, percorrer os ecrãs, gravar um ficheiro, importar e usar uma versão do algoritmo, fechar e voltar a abrir com os dados no sítio. Num Android 10 com um WebView de 2019, confirma que a app pede para o atualizar (precisa da versão 123 ou mais recente). O APK desses testes não leva a assinatura definitiva.
 
 No Windows, a janela usa o WebView2 (já incluído no Windows 11 e na maioria dos Windows 10), através de [go-webview2](https://github.com/wailsapp/go-webview2), licença MIT.

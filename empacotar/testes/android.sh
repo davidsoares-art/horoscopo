@@ -12,6 +12,12 @@ abrir() {
 # O ecrã de cima, dito pelo sistema.
 em_cima() { adb shell dumpsys activity activities | grep -m1 -E 'topResumedActivity|mResumedActivity' ; }
 espera_por() { for _ in $(seq 20); do em_cima | grep -qiE "$1" && return 0; sleep 1; done; echo "Esperava $1 e está: $(em_cima)"; adb exec-out screencap -p > imagens/falha.png; return 1; }
+if [ "${WEBVIEW_ANTIGO:-}" = sim ]; then # o emulador do Android 10 traz um WebView de 2019
+  adb shell am start -W -n $id/.MainActivity; sleep 3
+  mkdir -p imagens; adb exec-out screencap -p > imagens/ecra.png
+  adb shell uiautomator dump /sdcard/e.xml; adb exec-out cat /sdcard/e.xml | grep -q 'Android System WebView'
+  echo 'ok: com um WebView antigo, a app pede para o atualizar em vez de abrir em branco'; exit 0
+fi
 abrir
 node empacotar/testes/app-instalada.mjs 9333 imagens
 adb exec-out screencap -p > imagens/ecra.png

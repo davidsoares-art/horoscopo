@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="nome">Mapa astral</string>
+    <string name="webview_antigo">Para abrir o Mapa astral, atualiza primeiro o "Android System WebView" e o Chrome na Play Store. Depois volta a abrir a app.</string>
     <color name="lapis">#1f3a93</color>
     <color name="fundo">#ffffff</color>
     <style name="App" parent="android:Theme.Material.Light.NoActionBar">

@@ -15,7 +15,7 @@ export async function ligar(porta) {
     if (m.method === 'Runtime.exceptionThrown') erros.push(m.params.exceptionDetails.exception?.description ?? m.params.exceptionDetails.text);
     if (m.id) { const [r, x] = espero.get(m.id); espero.delete(m.id); m.error ? x(new Error(m.error.message)) : r(m.result); }
   };
-  const pedir = (method, params = {}) => new Promise((r, x) => { espero.set(++n, [r, x]); ws.send(JSON.stringify({ id: n, method, params })); });
+  const pedir = (method, params = {}) => new Promise((r, x) => { espero.set(++n, [r, x]); setTimeout(() => x(new Error(`${method} não respondeu em 30 s`)), 30000).unref(); ws.send(JSON.stringify({ id: n, method, params })); });
   const correr = async expression => {
     const r = await pedir('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true, userGesture: true });
     if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description ?? r.exceptionDetails.text);

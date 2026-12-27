@@ -78,7 +78,7 @@ jobs:
           arch: x86_64
           target: google_apis
           disable-animations: true
-          script: bash empacotar/testes/android.sh
+          script: WEBVIEW_ANTIGO=${{ matrix.api == 29 && 'sim' || 'nao' }} bash empacotar/testes/android.sh
       - run: node empacotar/testes/imagens-no-registo.mjs imagens
         if: always()
       - uses: actions/upload-artifact@v4

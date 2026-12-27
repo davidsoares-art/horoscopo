@@ -5,11 +5,13 @@ import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.pm.ApplicationInfo;
+import android.content.pm.PackageInfo;
 import android.graphics.Insets;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.util.Base64;
+import android.view.Gravity;
 import android.view.View;
 import android.view.WindowInsets;
 import android.webkit.JavascriptInterface;
@@ -21,6 +23,7 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
+import android.widget.TextView;
 import android.widget.Toast;
 import android.window.OnBackInvokedDispatcher;
 
@@ -36,6 +39,8 @@ public class MainActivity extends Activity {
     // NÃO MUDAR: as pessoas e as versões do algoritmo ficam guardadas neste endereço.
     private static final String ORIGEM = "https://" + WebViewAssetLoader.DEFAULT_DOMAIN;
     private static final String INICIO = ORIGEM + "/index.html";
+    // As cores da app (light-dark no CSS) pedem este WebView; os telemóveis atualizam-no pela Play Store.
+    private static final int WEBVIEW_MINIMO = 123;
     private static final int ESCOLHER = 1, GRAVAR = 2;
 
     // O WebView não descarrega ficheiros criados pela página; aqui passam-se à
@@ -63,6 +68,11 @@ public class MainActivity extends Activity {
         super.onCreate(estado);
         if ((getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0) WebView.setWebContentsDebuggingEnabled(true);
 
+        if (versaoWebView() < WEBVIEW_MINIMO) {
+            pedirWebView();
+            return;
+        }
+
         FrameLayout moldura = new FrameLayout(this);
         vista = new WebView(this);
         vista.setBackgroundColor(getColor(R.color.lapis));
@@ -72,8 +82,8 @@ public class MainActivity extends Activity {
         View topo = new View(this), fundo = new View(this);
         topo.setBackgroundColor(getColor(R.color.lapis));
         fundo.setBackgroundColor(getColor(R.color.fundo));
-        moldura.addView(topo, new FrameLayout.LayoutParams(-1, 0, android.view.Gravity.TOP));
-        moldura.addView(fundo, new FrameLayout.LayoutParams(-1, 0, android.view.Gravity.BOTTOM));
+        moldura.addView(topo, new FrameLayout.LayoutParams(-1, 0, Gravity.TOP));
+        moldura.addView(fundo, new FrameLayout.LayoutParams(-1, 0, Gravity.BOTTOM));
         setContentView(moldura);
         if (Build.VERSION.SDK_INT >= 35) moldura.setOnApplyWindowInsetsListener((v, w) -> {
             Insets i = w.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
@@ -133,6 +143,26 @@ public class MainActivity extends Activity {
         if (estado == null || vista.restoreState(estado) == null) vista.loadUrl(INICIO);
     }
 
+    private int versaoWebView() {
+        PackageInfo p = WebViewCompat.getCurrentWebViewPackage(this);
+        try {
+            return p == null ? 0 : Integer.parseInt(p.versionName.split("\\.")[0]);
+        } catch (RuntimeException e) {
+            return WEBVIEW_MINIMO; // versão com outro formato: tenta-se abrir na mesma
+        }
+    }
+
+    private void pedirWebView() {
+        TextView t = new TextView(this);
+        t.setText(R.string.webview_antigo);
+        t.setTextColor(getColor(android.R.color.white));
+        t.setTextSize(18);
+        t.setGravity(Gravity.CENTER);
+        int m = (int) (32 * getResources().getDisplayMetrics().density);
+        t.setPadding(m, m, m, m);
+        setContentView(t);
+    }
+
     private static void altura(View v, int px) {
         v.getLayoutParams().height = px;
         v.requestLayout();
@@ -152,7 +182,7 @@ public class MainActivity extends Activity {
     }
 
     private void recuar() {
-        if (vista.canGoBack()) vista.goBack();
+        if (vista != null && vista.canGoBack()) vista.goBack();
         else moveTaskToBack(true);
     }
 
@@ -165,7 +195,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onSaveInstanceState(Bundle estado) {
         super.onSaveInstanceState(estado);
-        vista.saveState(estado);
+        if (vista != null) vista.saveState(estado);
     }
 
     @Override
