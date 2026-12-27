@@ -13,6 +13,8 @@ jobs:
     timeout-minutes: 20
     defaults: { run: { shell: bash } }
     steps:
+      # Os mesmos bytes que no repositório, para o EXE sair igual em qualquer sistema.
+      - run: git config --global core.autocrlf false
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }

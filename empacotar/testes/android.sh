@@ -38,6 +38,8 @@ if ! tocar 'versao-teste.json'; then tocar 'Show roots' && sleep 1 && tocar 'Dow
 espera_por $id
 node empacotar/testes/versao.mjs 9333 usar
 adb exec-out screencap -p > imagens/ecra-versoes.png
+# O WebView grava com alguns segundos de atraso; sai-se da app como uma pessoa e só depois se fecha.
+adb shell input keyevent HOME; sleep 6
 adb shell am force-stop $id
 abrir
 node empacotar/testes/app-instalada.mjs 9333 imagens --segunda
