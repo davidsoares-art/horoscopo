@@ -193,6 +193,16 @@ export function mapaDeNascimento(e) {
     configuracao: { zodiaco: 'tropical', casas: horaConhecida ? sistema : null, nodo }, avisos }, pos, cusps, amostras);
 }
 
+/** Posições num instante (ms UTC), vistas da Terra. Sem local não há ângulos nem casas. */
+export const ceuEm = (ms, nodo = 'verdadeiro') => montar({ id: null, nome: 'Céu', origem: 'instante', nascimento: null, instante: new Date(ms).toISOString(), configuracao: { zodiaco: 'tropical', casas: null, nodo }, avisos: [] }, corpos(jdDe(ms), nodo), null, null);
+/** Quando a Lua entra no signo seguinte, ao segundo. */
+export function entradaDaLua(ms) {
+  const signo = t => Math.floor(norm(swe.calc_ut(jdDe(t), 1, swe.SEFLG_SWIEPH)[0]) / 30), s = signo(ms); let a = ms, b = ms;
+  while (signo(b) === s) { a = b; b += 6 * 36e5; }
+  while (b - a > 500) { const c = (a + b) / 2; if (signo(c) === s) a = c; else b = c; }
+  return { ms: b, signo: SIGNOS[signo(b)].id };
+}
+
 /** e: {id?, nome, posicoes:{id:{signo,grau,minuto,retro?}}, cuspides?:{2,3,11,12}, casas:'W'|'E'} */
 export function mapaManual(e) {
   const pos = {}, avisos = [];

@@ -28,3 +28,5 @@ Ids dos signos: `carneiro touro gemeos caranguejo leao virgem balanca escorpiao 
 - `lon` é a posição ao meio-dia local. `intervalo {de, ate}` dá o percurso desse dia.
 - Se o ponto muda de signo nesse dia, `signosPossiveis` traz os dois signos e o ponto fica fora de `elementos` e `modos`. Quem lê não deve tratar `signo` como certo.
 - Um aspeto com `certo: false` só existe em parte do dia.
+
+O céu de um instante (`ceuEm`) usa o mesmo formato, com `origem: "instante"`, o campo `instante` em UTC, sem nascimento, casas nem ângulos.

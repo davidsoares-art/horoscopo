@@ -2,7 +2,9 @@ import { SIGNOS, SIGNO, PONTOS, PONTO, ASPETO, ELEMENTOS, MODOS, CASAS, DIGNIDAD
 import { iniciar, mapaDeNascimento, mapaManual } from './calculo.js';
 import { textoDiferenca } from './tempo.js';
 import { analisar, textoAspeto } from './analise.js';
-import { roda } from './roda.js';
+import { painel, ligar, G, signoTxt, aspetosDe } from './posicoes.js';
+import { vCeu } from './ceu.js';
+import { vPessoas, pastas, pastaDe, pastaAberta, criarPasta, trazerPastas, opcoesPasta } from './pessoas.js';
 import { carregar, procurar, rotulo, ZONAS, zonaDe } from './lugares.js';
 import * as Pers from '../personalidade/paginas.js';
 import { lerPosicoes } from './colar.js';
@@ -12,7 +14,7 @@ import { respostaValida } from './respostas.js';
 import { vQuestionarios, receber, textoRecebido } from './questionarios.js';
 
 const $ = id => document.getElementById(id), esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-const CHAVE = 'mapa-astral:v1', VISTAS = ['mapa', 'elementos', 'aspetos', 'analise', 'personalidade', 'pessoas', 'questionarios', 'algoritmo'], AREAS = ['pessoas', 'questionarios', 'algoritmo'];
+const CHAVE = 'mapa-astral:v1', VISTAS = ['mapa', 'elementos', 'aspetos', 'analise', 'personalidade', 'pessoas', 'ceu', 'questionarios', 'algoritmo'], AREAS = ['pessoas', 'ceu', 'questionarios', 'algoritmo'];
 const EXEMPLO = { id: 'exemplo-pessoa', tipo: 'nascimento', nome: 'Fernando Pessoa (exemplo)', data: '1888-06-13', hora: '15:20', local: { nome: 'Lisboa, Portugal', lat: 38.725, lon: -9.15, fuso: 'Europe/Lisbon' }, casas: 'W', nodo: 'verdadeiro' };
 const feitos = new Map(); // mapa e análise já calculados, por pessoa
 let est = { mapas: [EXEMPLO], ativo: EXEMPLO.id }, mapa = null, sel = null, menores = false, rasc = null, guardaOk = true, relogio, ultima = '';
@@ -20,9 +22,10 @@ let est = { mapas: [EXEMPLO], ativo: EXEMPLO.id }, mapa = null, sel = null, meno
 try { const g = JSON.parse(localStorage.getItem(CHAVE)); if (Array.isArray(g?.mapas)) est = g; } catch { guardaOk = false; }
 const guardar = () => { try { localStorage.setItem(CHAVE, JSON.stringify(est)); } catch { guardaOk = false; } };
 const calcular = e => e.tipo === 'manual' ? mapaManual(e) : mapaDeNascimento(e);
-/** Mapa de uma pessoa guardada; refaz-se quando os dados mudam. */
+/** Mapa de uma pessoa guardada; refaz-se quando os dados mudam. A pasta não conta. */
+const chaveDe = e => JSON.stringify({ ...e, pasta: undefined });
 function mapaDe(e) {
-  const k = JSON.stringify(e), g = feitos.get(e.id);
+  const k = chaveDe(e), g = feitos.get(e.id);
   if (g?.k === k) return g.m;
   const m = calcular(e); feitos.set(e.id, { k, m }); return m;
 }
@@ -33,9 +36,7 @@ function analiseDe(m) {
   for (const g of feitos.values()) if (g.m === m) { if (g.q !== q || !g.r) { g.r = Pers.analisar(m); g.q = q; } return g.r; }
   return Pers.analisar(m);
 }
-const G = s => `<span class="g" aria-hidden="true">${s}</span>`;
 const num = (x, n = 1) => x.toFixed(n).replace('.', ',');
-const signoTxt = p => (p.signosPossiveis ?? [p.signo]).map(s => SIGNO[s].nome).join(' ou ');
 function avisar(t, acao, fn) {
   clearTimeout(relogio); $('aviso').innerHTML = `<span>${esc(t)}</span>${acao ? `<button>${esc(acao)}</button>` : ''}`; $('aviso').hidden = false;
   if (fn) $('aviso').querySelector('button').onclick = () => { $('aviso').hidden = true; fn(); };
@@ -48,20 +49,21 @@ async function partilhar(texto, feito, mensagem) {
 }
 /** Quando não dá para copiar, mostra o texto para copiar à mão. */
 function abrirCopia(texto) { $('zonaCopias').hidden = false; $('zonaCopias').innerHTML = '<label for="t-copia">Copia este texto</label><textarea id="t-copia" readonly></textarea>'; $('t-copia').value = texto; $('t-copia').focus(); $('t-copia').select(); }
-const ctx = { get est() { return est; }, guardar: () => guardar(), avisar, partilhar, mapa: () => mapa, mapaDe, repintar: () => pintar() };
+const ctx = { get est() { return est; }, guardar: () => guardar(), avisar, partilhar, mapa: () => mapa, mapaDe, repintar: () => pintar(), abrirPessoa: (id, onde) => { if (onde === 'editar') { abrirForm(est.mapas.find(x => x.id === id)); return; } ir(onde); abrir(id); scrollTo(0, 0); } };
 
 /* ---------- Vistas ---------- */
 const vista = () => { const h = location.hash.slice(1); return VISTAS.includes(h) ? h : 'mapa'; };
 function pintar() {
-  $('pessoas').textContent = `Pessoas (${est.mapas.length})`;
+  $('b-pessoas').textContent = `Pessoas (${est.mapas.length})`;
   const form = rasc !== null; ultima = vista();
   $('form').hidden = !form; $('vista').hidden = form; const v = vista(), area = AREAS.includes(v) && (v !== 'pessoas' || est.mapas.length > 0); $('nav').hidden = form || !mapa || area; $('areas').hidden = form || !(area || !mapa);
   document.querySelectorAll('nav a').forEach(a => a.hash.slice(1) === v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   $('nav').classList.toggle('solta', v === 'personalidade');
   if (form) { $('nome').textContent = rasc.id ? 'Editar dados' : 'Nova pessoa'; $('sub').textContent = ''; return; }
-  if (v === 'pessoas' && est.mapas.length) { $('nome').textContent = 'Pessoas'; $('sub').textContent = 'Cada pessoa guarda os dados do mapa. O mapa e a análise abrem prontos.'; vPessoas(); return; }
-  if (v === 'questionarios') { $('nome').textContent = 'Questionários'; $('sub').textContent = 'O que várias pessoas respondem, comparado com o que o mapa delas diz.'; vQuestionarios(ctx); return; }
-  if (v === 'algoritmo') { $('nome').textContent = 'Algoritmo'; $('sub').textContent = 'As regras que passam do mapa para a personalidade. Podes mudá-las e voltar atrás.'; Alg.vAlgoritmo(ctx); return; }
+  if (v === 'pessoas' && est.mapas.length) { $('nome').textContent = 'Pessoas'; $('sub').textContent = ''; vPessoas(ctx); return; }
+  if (v === 'ceu') { vCeu(ctx); return; }
+  if (v === 'questionarios') { $('nome').textContent = 'Questionários'; $('sub').textContent = 'O que as pessoas respondem, comparado com o mapa delas'; vQuestionarios(ctx); return; }
+  if (v === 'algoritmo') { $('nome').textContent = 'Algoritmo'; $('sub').textContent = 'As regras que passam do mapa para a personalidade'; Alg.vAlgoritmo(ctx); return; }
   if (!mapa) { $('nome').textContent = 'Mapa astral'; $('sub').textContent = ''; $('vista').innerHTML = '<section class="band"><h2>Ainda não há ninguém guardado</h2><p>Carrega em "Nova pessoa" e usa a data, a hora e o local de nascimento, ou escreve as posições do mapa.</p></section>'; return; }
   const n = mapa.nascimento, e = pessoa();
   $('nome').textContent = mapa.nome;
@@ -70,7 +72,7 @@ function pintar() {
   $('vista').innerHTML = (av.length ? `<div class="band avs">${av.map(a => `<p>${esc(a)}</p>`).join('')}</div>` : '') + { mapa: vMapa, elementos: vElementos, aspetos: vAspetos, analise: vAnalise, personalidade: vPersonalidade }[v]() +
     `<section class="band bot"><button class="sec" id="editar">Editar dados</button><button class="sec" id="apagar">Apagar ${esc(e.nome)}</button></section>`;
   $('editar').onclick = () => abrirForm(e); $('apagar').onclick = apagar;
-  if (v === 'mapa') ligarMapa();
+  if (v === 'mapa') ligar(mapa, sel, id => { sel = id; return leitura(); });
   if (v === 'personalidade') ligarPersonalidade();
   if (v === 'aspetos') $('menores').onchange = ev => { menores = ev.target.checked; pintar(); $('menores').focus(); };
 }
@@ -78,7 +80,7 @@ function leitura() {
   const p = mapa.pontos.find(x => x.id === sel);
   if (!p) return '<h3>Toca num planeta</h3><p>Destaca as ligações dele na roda e mostra a leitura.</p>';
   const it = analisar(mapa).flatMap(s => s.itens).find(i => i.titulo.startsWith(PONTO[p.id === 'nodo_sul' ? 'nodo_norte' : p.id].nome + ' em ') && !/ com /.test(i.titulo));
-  const as = mapa.aspetos.filter(a => !a.menor && a.certo && (a.a === sel || a.b === sel)).map(a => `${ASPETO[a.tipo].nome} com ${PONTO[a.a === sel ? a.b : a.a].nome}`);
+  const as = aspetosDe(mapa, sel);
   return `<h3>${esc(it?.titulo ?? `${PONTO[p.id].nome} em ${signoTxt(p)}`)}</h3><p>${esc(it?.texto ?? '')}</p><small>${p.intervalo ? `Nesse dia: de ${p.intervalo.de.texto} ${SIGNO[p.intervalo.de.signo].nome} a ${p.intervalo.ate.texto} ${SIGNO[p.intervalo.ate.signo].nome}. ` : ''}${as.length ? 'Ligações: ' + as.join(', ') + '.' : 'Sem aspetos maiores.'}</small>`;
 }
 function vMapa() {
@@ -88,17 +90,7 @@ function vMapa() {
     f && ['Fase da Lua', f.possiveis.join(' ou '), `${num(f.iluminacao * 100, 0)}% iluminada, ${f.crescente ? 'a crescer' : 'a minguar'}`],
     h && ['Hemisférios', `${h.acima.length} acima, ${h.abaixo.length} abaixo`, h.oriente ? `${h.oriente.length} a oriente, ${h.ocidente.length} a ocidente` : 'Oriente e ocidente precisam do Meio do Céu'],
     m.regente && ['Regente do mapa', PONTO[m.regente.moderno].nome, `Mapa ${m.secto ?? ''}, casas: ${{ manual: 'as que escreveste' }[m.configuracao.casas] ?? CASAS[m.configuracao.casas].toLowerCase()}`]].filter(Boolean);
-  return `<section class="ceu band"><div><div class="lado"><div id="roda">${roda(m, sel)}</div><div class="leitura" id="leitura" aria-live="polite">${leitura()}</div><div class="seguir"><a class="bt" href="#personalidade">Ver a análise de personalidade</a><a class="bt vazado" href="#analise">Ler o mapa ponto por ponto</a></div></div><div>
-  <table class="pos"><thead><tr><th>Ponto</th><th>Posição</th>${m.casas ? '<th>Casa</th>' : ''}</tr></thead><tbody>${PONTOS.map(q => m.pontos.find(p => p.id === q.id)).filter(Boolean).map(p => `<tr data-p="${p.id}" class="${sel === p.id ? 'on' : ''}"><th><button aria-pressed="${sel === p.id}">${p.tipo === 'angulo' ? '' : G(PONTO[p.id].simbolo)}<span>${PONTO[p.id].nome}</span></button></th><td>${p.texto} ${G(SIGNO[p.signo].simbolo)}${p.signosPossiveis ? signoTxt(p) : SIGNO[p.signo].nome}${p.retrogrado && p.tipo !== 'angulo' ? ` <span class="g" title="retrógrado">℞</span>` : ''}</td>${m.casas ? `<td>${p.casa ?? ''}</td>` : ''}</tr>`).join('')}</tbody></table></div></div></section>
-  <section class="band faixa">${cx.map(c => `<div><span>${c[0]}</span><b>${esc(c[1])}</b><span>${esc(c[2])}</span></div>`).join('')}</section>`;
-}
-function ligarMapa() {
-  const escolher = id => {
-    sel = sel === id ? null : id; $('roda').innerHTML = roda(mapa, sel); $('leitura').innerHTML = leitura();
-    document.querySelectorAll('.pos tr[data-p]').forEach(t => { const on = t.dataset.p === sel; t.classList.toggle('on', on); t.querySelector('button').setAttribute('aria-pressed', on); });
-  };
-  $('roda').onclick = e => { const g = e.target.closest('[data-p]'); if (g) escolher(g.dataset.p); };
-  document.querySelector('.pos tbody').onclick = e => { const t = e.target.closest('tr'); if (t) escolher(t.dataset.p); };
+  return painel(m, sel, leitura(), '<div class="seguir"><a class="bt" href="#personalidade">Ver a análise</a><a class="bt vazado" href="#analise">Ler o mapa</a></div>' + `<div class="faixa">${cx.map(c => `<div><span>${c[0]}</span><b>${esc(c[1])}</b><span>${esc(c[2])}</span></div>`).join('')}</div>`);
 }
 const barras = (o, nomes, cl) => `<div class="barras">${Object.entries(o).sort((a, b) => b[1].percentagem - a[1].percentagem).map(([k, d]) => `<div class="bar ${cl ? k : ''}"><span>${nomes[k]}</span><i style="width:${d.percentagem}%"></i><span>${num(d.percentagem, 0)}%, ${d.contagem} ${d.contagem === 1 ? 'planeta' : 'planetas'}</span></div>`).join('')}</div>`;
 function vElementos() {
@@ -111,17 +103,17 @@ function vElementos() {
 }
 function vAspetos() {
   const l = mapa.aspetos.filter(a => menores || !a.menor), ids = mapa.pontos.filter(p => p.id !== 'nodo_sul').map(p => p.id), sb = i => PONTO[i].simbolo.length > 1 ? `<small>${PONTO[i].simbolo}</small>` : G(PONTO[i].simbolo);
-  return `<section class="band"><h2>${l.length} aspetos no mapa</h2><label class="ck"><input type="checkbox" id="menores" ${menores ? 'checked' : ''}> Mostrar também os aspetos menores</label>
+  return `<div class="band lista2"><section><h2>${l.length} aspetos no mapa</h2><label class="ck"><input type="checkbox" id="menores" ${menores ? 'checked' : ''}> Mostrar também os aspetos menores</label>
   <div class="scroll"><table class="gre"><caption class="sr">Grelha de aspetos</caption>${ids.map((a, i) => `<tr><th title="${PONTO[a].nome}">${sb(a)}</th>${ids.slice(0, i).map(b => { const x = l.find(q => (q.a === a && q.b === b) || (q.a === b && q.b === a)); return `<td title="${PONTO[b].nome}, ${PONTO[a].nome}${x ? ': ' + ASPETO[x.tipo].nome : ''}">${x ? `<span class="g t-${x.natureza}">${ASPETO[x.tipo].simbolo}</span>` : ''}</td>`; }).join('')}</tr>`).join('')}<tr><th></th>${ids.slice(0, -1).map(i => `<th title="${PONTO[i].nome}">${sb(i)}</th>`).join('')}</tr></table></div></section>
-  <section class="band"><h2>Do mais forte para o mais fraco</h2><div class="asp">${l.map(a => `<div><span>${PONTO[a.a].nome} <span class="g t-${a.natureza}">${ASPETO[a.tipo].simbolo}</span> ${PONTO[a.b].nome}</span><span>${num(a.orbe)}°</span><small>${cap(ASPETO[a.tipo].nome)}${a.certo ? '' : ', só em parte do dia'}. ${esc(textoAspeto(a))}</small></div>`).join('')}</div>
-  <p class="nota" style="margin-top:18px">Orbes: conjunção e oposição 8°, quadratura e trígono 6°, sextil 4°. Quíron, nodos e Fortuna usam metade. O Nodo Sul não entra porque repete os aspetos do Nodo Norte ao contrário.</p></section>`;
+  <section><h2>Do mais forte para o mais fraco</h2><div class="asp">${l.map(a => `<div><span>${PONTO[a.a].nome} <span class="g t-${a.natureza}">${ASPETO[a.tipo].simbolo}</span> ${PONTO[a.b].nome}</span><span>${num(a.orbe)}°</span><small>${cap(ASPETO[a.tipo].nome)}${a.certo ? '' : ', só em parte do dia'}. ${esc(textoAspeto(a))}</small></div>`).join('')}</div>
+  <p class="nota" style="margin-top:18px">Orbes: conjunção e oposição 8°, quadratura e trígono 6°, sextil 4°. Quíron, nodos e Fortuna usam metade. O Nodo Sul não entra porque repete os aspetos do Nodo Norte ao contrário.</p></section></div>`;
 }
 const cap = s => s[0].toUpperCase() + s.slice(1);
 const vAnalise = () => analisar(mapa).map(s => `<section class="band" id="${s.id}"><h2>${esc(s.titulo)}</h2><div class="rel">${s.itens.map(i => `<div><h3${i.tom ? ` class="t-${i.tom}"` : ''}>${esc(i.titulo)}</h3><p>${esc(i.texto)}</p>${i.porque ? `<small>${esc(i.porque)}</small>` : ''}</div>`).join('')}</div></section>`).join('');
 
 function vPersonalidade() {
   try { analiseDe(mapa); } catch (x) { return `<section class="band"><h2>Personalidade</h2><p>Não foi possível fazer a análise. ${esc(x.message)}</p></section>`; }
-  return `<div class="pers"><div class="sub2"><div class="scroll band" id="sep" role="tablist" aria-label="Dimensões"></div></div><div class="band pertopo"><label for="genero">Textos no</label><select id="genero">${opGenero(pessoa().genero)}</select></div><div class="band" id="notaPers"></div><div class="band" id="painel" role="tabpanel" tabindex="-1"></div></div>`;
+  return `<div class="pers"><div class="sub2"><div class="scroll band" id="sep" role="tablist" aria-label="Dimensões"></div></div><div class="band" id="notaPers"></div><div class="band" id="painel" role="tabpanel" tabindex="-1"></div><div class="band pertopo"><label for="genero">Textos no</label><select id="genero">${opGenero(pessoa().genero)}</select></div></div>`;
 }
 const opGenero = g => [[2, 'neutro'], [0, 'feminino'], [1, 'masculino']].map(([v, n]) => `<option value="${v}"${v === (g ?? 2) ? ' selected' : ''}>${n}</option>`).join('');
 function ligarPersonalidade() {
@@ -129,7 +121,7 @@ function ligarPersonalidade() {
   const r = analiseDe(mapa), e = pessoa(), antes = e.modelo, agora = Alg.nomeVersao(est);
   const falta = r.emFalta.filter(i => !['asc', 'mc', 'lil'].includes(i)), notas = [Pers.avisoSemHora(r), mapa.origem === 'manual' && falta.length ? `Faltam posições (${falta.map(Pers.nomePonto).join(', ')}), por isso algumas conclusões têm menos base.` : '', antes && antes !== agora ? `O algoritmo passou da versão ${antes} para a ${agora} desde a última vez que abriste esta análise. Algumas conclusões podem ter mudado.` : agora !== Pers.VERSAO ? `Análise feita com a versão ${agora}.` : ''].filter(Boolean);
   $('notaPers').innerHTML = notas.map(t => `<p class="nota">${esc(t)}</p>`).join('');
-  if (antes !== agora) { e.modelo = agora; const g = feitos.get(e.id); if (g) g.k = JSON.stringify(e); guardar(); }
+  if (antes !== agora) { e.modelo = agora; const g = feitos.get(e.id); if (g) g.k = chaveDe(e); guardar(); }
   const mudar = (id, foco) => {
     est.sep = id; guardar();
     $('sep').innerHTML = Pers.SEPS.map(x => `<button role="tab" id="t-${x.id}" aria-controls="painel" aria-selected="${x.id === id}" tabindex="${x.id === id ? 0 : -1}">${esc(x.nome)}</button>`).join('');
@@ -140,16 +132,7 @@ function ligarPersonalidade() {
   mudar(Pers.SEPS.some(x => x.id === est.sep) ? est.sep : 'resumo');
   $('sep').onclick = ev => { const t = ev.target.closest('button'); if (t) mudar(t.id.slice(2), true); };
   $('sep').onkeydown = ev => { const S = Pers.SEPS, i = S.findIndex(x => x.id === est.sep), n = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: S.length - 1 }[ev.key]; if (n != null) { ev.preventDefault(); mudar(S[(n + S.length) % S.length].id, true); } };
-  $('genero').onchange = ev => { e.genero = +ev.target.value; const g = feitos.get(e.id); if (g) g.k = JSON.stringify(e); mudar(est.sep); };
-}
-function vPessoas() {
-  const linhas = est.mapas.map(e => {
-    let t; try { const m = mapaDe(e), s = i => { const p = m.pontos.find(x => x.id === i); return p && `${PONTO[i].nome} em ${signoTxt(p)}`; }; t = ['sol', 'lua', 'ascendente'].map(s).filter(Boolean).join(', '); } catch { t = 'Os dados precisam de correção'; }
-    const d = e.tipo === 'manual' ? 'posições escritas' : [e.data.split('-').reverse().join('/'), e.hora || 'sem hora', e.local?.nome].filter(Boolean).join(', ');
-    return `<li><div><h2>${esc(e.nome)}</h2><p>${esc(t)}</p><small>${esc(d)}</small></div><div class="bot"><button data-abrir="mapa" data-id="${esc(e.id)}" aria-label="Mapa de ${esc(e.nome)}">Mapa</button><button data-abrir="personalidade" data-id="${esc(e.id)}" aria-label="Análise de ${esc(e.nome)}">Análise</button><button class="sec" data-abrir="editar" data-id="${esc(e.id)}" aria-label="Editar ${esc(e.nome)}">Editar</button></div></li>`;
-  });
-  $('vista').innerHTML = `<section class="band"><ul class="gente">${linhas.join('')}</ul></section>`;
-  $('vista').querySelector('.gente').onclick = ev => { const b = ev.target.closest('[data-abrir]'); if (!b) return; const { id, abrir: onde } = b.dataset; if (onde === 'editar') { abrirForm(est.mapas.find(x => x.id === id)); return; } ir(onde); abrir(id); scrollTo(0, 0); };
+  $('genero').onchange = ev => { e.genero = +ev.target.value; const g = feitos.get(e.id); if (g) g.k = chaveDe(e); mudar(est.sep); };
 }
 /** Muda de ecrã sem desenhar duas vezes. */
 const ir = v => { if (vista() !== v) { location.hash = v; ultima = v; } };
@@ -160,11 +143,11 @@ const opSignos = v => `<option value="">Não sei</option>${SIGNOS.map(s => `<opt
 function linhaMan(k, nome, p = {}, retro = true) {
   return `<div><label for="${k}-s">${nome}</label><select id="${k}-s">${opSignos(p.signo)}</select><input id="${k}-g" type="number" inputmode="numeric" min="0" max="29" aria-label="${nome}, graus" value="${esc(p.signo ? p.grau : '')}"><input id="${k}-m" type="number" inputmode="numeric" min="0" max="59" aria-label="${nome}, minutos" value="${esc(p.signo ? p.minuto : '')}">${retro ? `<span class="rt"><input id="${k}-r" type="checkbox" aria-label="${nome}, retrógrado" ${p.retro ? 'checked' : ''}><small aria-hidden="true">R</small></span>` : '<span></span>'}</div>`;
 }
-function abrirForm(e) { $('aviso').hidden = true; rasc = structuredClone(e ?? { tipo: 'nascimento', nome: '', casas: 'W', nodo: 'verdadeiro', genero: 2 }); pintar(); desenharForm(); scrollTo(0, 0); if (rasc.tipo !== 'manual') carregar(rasc.local?.zona ?? zonaDe(rasc.local?.nome)).catch(() => { }); }
+function abrirForm(e) { $('aviso').hidden = true; rasc = structuredClone(e ?? { tipo: 'nascimento', nome: '', casas: 'W', nodo: 'verdadeiro', genero: 2, pasta: pastaAberta(est) || undefined }); pintar(); desenharForm(); scrollTo(0, 0); if (rasc.tipo !== 'manual') carregar(rasc.local?.zona ?? zonaDe(rasc.local?.nome)).catch(() => { }); }
 function desenharForm(erro = '') {
   const r = rasc, man = r.tipo === 'manual', l = r.local ?? {}, P = r.posicoes ?? {}, C = r.cuspides ?? {};
   $('form').innerHTML = `<div class="modo" role="group" aria-label="Como introduzir"><button type="button" id="m-n" aria-pressed="${!man}">Data, hora e local</button><button type="button" id="m-m" aria-pressed="${man}">Escrever posições</button></div>
-  <fieldset><div class="linhaf"><div class="larga"><label for="f-nome">Nome da pessoa</label><input id="f-nome" value="${esc(r.nome)}" autocomplete="off"></div><div><label for="f-genero">Textos da análise no</label><select id="f-genero">${opGenero(r.genero)}</select></div></div>
+  <fieldset><div class="linhaf quatro"><div class="larga"><label for="f-nome">Nome da pessoa</label><input id="f-nome" value="${esc(r.nome)}" autocomplete="off"></div><div><label for="f-pasta">Pasta</label><select id="f-pasta">${opcoesPasta(est, pastaDe(est, r))}</select><input id="f-pastan" aria-label="Nome da pasta nova" placeholder="Nome da pasta nova" maxlength="40" autocomplete="off" hidden></div><div><label for="f-genero">Textos da análise no</label><select id="f-genero">${opGenero(r.genero)}</select></div></div>
   ${man ? `<details><summary>Colar as posições de outro site</summary><label for="f-colar">Uma posição por linha, por exemplo: Sol 12°30' Touro</label><textarea id="f-colar"></textarea><button type="button" class="sec" id="b-colar">Preencher</button> <span id="r-colar" class="nota" role="status"></span></details>
   <div class="man"><div class="cab"><span>Ponto</span><span>Signo</span><span>Graus</span><span>Minutos</span><span>Retr.</span></div>${MAN.map(i => linhaMan('p-' + i, PONTO[i].nome, P[i], !['sol', 'lua', 'ascendente', 'meio_ceu', 'nodo_norte'].includes(i))).join('')}</div>
   <p class="nota" style="margin:10px 0">Preenche só o que souberes. R quer dizer retrógrado. O Nodo Sul e a Roda da Fortuna são calculados.</p>
@@ -175,6 +158,8 @@ function desenharForm(erro = '') {
   <details><summary>Coordenadas, fuso e opções de cálculo</summary><div class="linhaf"><div><label for="f-lat">Latitude (sul é negativo)</label><input id="f-lat" inputmode="text" value="${esc(l.lat)}"></div><div><label for="f-lon">Longitude (oeste é negativo)</label><input id="f-lon" inputmode="text" value="${esc(l.lon)}"></div><div><label for="f-fuso">Fuso horário</label><input id="f-fuso" value="${esc(l.fuso)}" placeholder="Europe/Lisbon"></div>
   <div><label for="f-dif">Diferença para UTC (opcional)</label><input id="f-dif" value="${esc(r.diferencaUtc)}" placeholder="automática"></div><div><label for="f-casas">Sistema de casas</label><select id="f-casas">${Object.entries(CASAS).map(([k, n]) => `<option value="${k}"${k === (r.casas ?? 'W') ? ' selected' : ''}>${n}</option>`).join('')}</select></div><div><label for="f-nodo">Nodo lunar</label><select id="f-nodo"><option value="verdadeiro">Verdadeiro</option><option value="medio"${r.nodo === 'medio' ? ' selected' : ''}>Médio</option></select></div></div></details>`}</fieldset>
   ${r.id || window.claude ? '' : '<p class="nota" style="margin-bottom:12px">Queres comparar as respostas da pessoa com o mapa? <a href="questionario.html">Faz o questionário</a> antes de o abrir.</p>'}<p id="erro" role="alert">${esc(erro)}</p><div class="bot"><button type="submit">${r.id ? 'Guardar' : 'Guardar e ver o mapa'}</button><button type="button" class="sec" id="cancelar">Cancelar</button></div>`;
+  const novaPasta = () => { $('f-pastan').hidden = $('f-pasta').value !== '+'; }; if (r.pasta === '+') { $('f-pasta').value = '+'; $('f-pastan').value = r.pastaNome ?? ''; } novaPasta();
+  $('f-pasta').onchange = () => { novaPasta(); if ($('f-pasta').value === '+') $('f-pastan').focus(); };
   const muda = t => { lerForm(); rasc.tipo = t; desenharForm(); $(t === 'manual' ? 'm-m' : 'm-n').focus(); };
   $('m-n').onclick = () => muda('nascimento'); $('m-m').onclick = () => muda('manual');
   $('cancelar').onclick = () => { rasc = null; pintar(); };
@@ -198,11 +183,11 @@ function ligarLocal() {
     li.hidden = !li.innerHTML; if (!li.hidden && innerWidth <= 560) inp.parentElement.scrollIntoView({ block: 'start' }); i = op.length ? 0 : -1; marca(); inp.setAttribute('aria-expanded', String(!li.hidden));
   };
   inp.onkeydown = e => { if (li.hidden || !op.length) return; if (e.key === 'ArrowDown') i = (i + 1) % op.length; else if (e.key === 'ArrowUp') i = (i - 1 + op.length) % op.length; else if (e.key === 'Enter') { e.preventDefault(); usar(op[i]); return; } else if (e.key === 'Escape') { fechar(); return; } else return; e.preventDefault(); marca(); };
-  li.onpointerdown = e => { e.preventDefault(); const k = [...li.children].indexOf(e.target.closest('button')); if (k >= 0 && op[k]) usar(op[k]); };
+  li.onpointerdown = e => { e.preventDefault(); const k = [...li.children].indexOf(e.target.closest('button')); if (k >= 0 && op[k]) usar(op[k]); else fechar(); };
   inp.onblur = () => setTimeout(fechar, 150);
 }
 function lerForm() {
-  const r = rasc, v = id => $(id)?.value.trim() ?? ''; r.nome = v('f-nome'); r.genero = +v('f-genero');
+  const r = rasc, v = id => $(id)?.value.trim() ?? ''; r.nome = v('f-nome'); r.genero = +v('f-genero'); r.pasta = v('f-pasta') || undefined; r.pastaNome = v('f-pastan');
   if (r.tipo === 'manual') {
     const ler = k => v(k + '-s') ? { signo: v(k + '-s'), grau: v(k + '-g') === '' ? NaN : +v(k + '-g'), minuto: +v(k + '-m') || 0, retro: !!$(k + '-r')?.checked } : null;
     r.posicoes = Object.fromEntries(MAN.map(i => [i, ler('p-' + i)]).filter(x => x[1]));
@@ -218,7 +203,8 @@ $('form').onsubmit = ev => {
   try {
     if (!e.nome) throw new Error('Escreve o nome da pessoa.');
     if (e.tipo !== 'manual') { if (e.semHora) e.hora = null; else if (!e.hora) throw new Error('Indica a hora ou marca "Não sei a hora".'); }
-    e.id ??= 'm' + Date.now().toString(36); const novo = !est.mapas.some(x => x.id === e.id), m = mapaDe(e);
+    if (e.pasta === '+' && !e.pastaNome) throw new Error('Escreve o nome da pasta nova.');
+    e.id ??= 'm' + Date.now().toString(36); const novo = !est.mapas.some(x => x.id === e.id), m = mapaDe(e); if (e.pasta === '+') e.pasta = criarPasta(est, e.pastaNome); delete e.pastaNome;
     const i = est.mapas.findIndex(x => x.id === e.id); if (i < 0) est.mapas.push(e); else est.mapas[i] = e;
     est.ativo = e.id; mapa = m; sel = null; rasc = null; guardar(); ir('mapa'); pintar(); scrollTo(0, 0);
     avisar(guardaOk ? `${e.nome}: ${novo ? 'guardado em Pessoas' : 'alterações guardadas'}.` : 'Este browser não deixa guardar. Usa a cópia de segurança.');
@@ -235,17 +221,19 @@ function apagar() {
   const i = est.mapas.findIndex(x => x.id === est.ativo), [e] = est.mapas.splice(i, 1); abrir(est.mapas[Math.max(0, i - 1)]?.id); scrollTo(0, 0);
   avisar(`"${e.nome}" foi apagado.`, 'Desfazer', () => { est.mapas.splice(i, 0, e); abrir(e.id); });
 }
-$('pessoas').onclick = () => { rasc = null; ir('pessoas'); pintar(); scrollTo(0, 0); };
+$('b-pessoas').onclick = () => { rasc = null; ir('pessoas'); pintar(); scrollTo(0, 0); };
+$('ceuja').onclick = () => { rasc = null; ir('ceu'); pintar(); scrollTo(0, 0); };
 $('novo').onclick = () => abrirForm();
 $('copias').onclick = () => {
   const z = $('zonaCopias'); z.hidden = !z.hidden; if (z.hidden) return;
   z.innerHTML = `<label for="t-copia">Copia este texto para outro dispositivo, ou cola aqui uma cópia e escolhe Importar.</label><textarea id="t-copia" spellcheck="false"></textarea><div class="bot"><button class="sec" id="b-copiar">Copiar</button><button class="sec" id="b-importar">Importar</button></div>`;
-  $('t-copia').value = JSON.stringify({ formato: 'mapa-astral-copia/1', mapas: est.mapas, respostas: est.resp ?? [], versoes: (est.alg?.versoes ?? []).map(({ cal, ref, ...v }) => ({ formato: V.FORMATO, ...v })) });
+  $('t-copia').value = JSON.stringify({ formato: 'mapa-astral-copia/1', mapas: est.mapas, pastas: pastas(est), respostas: est.resp ?? [], versoes: (est.alg?.versoes ?? []).map(({ cal, ref, ...v }) => ({ formato: V.FORMATO, ...v })) });
   $('b-copiar').onclick = async () => { try { await navigator.clipboard.writeText($('t-copia').value); avisar('Cópia feita.'); } catch { $('t-copia').select(); avisar('Seleciona e copia o texto.'); } };
   $('b-importar').onclick = () => {
     try {
       const c = JSON.parse($('t-copia').value); if (!Array.isArray(c.mapas)) throw 0;
-      let n = 0; for (const m of c.mapas) { calcular(m); const novo = { ...m, id: String(m.id), nome: String(m.nome) }, i = est.mapas.findIndex(x => x.id === novo.id); if (i < 0) est.mapas.push(novo); else est.mapas[i] = novo; n++; }
+      for (const m of c.mapas) calcular(m); const para = trazerPastas(est, c.pastas);
+      let n = 0; for (const m of c.mapas) { const novo = { ...m, id: String(m.id), nome: String(m.nome) }, i = est.mapas.findIndex(x => x.id === novo.id); novo.pasta = para(m.pasta) ?? (est.mapas[i] && pastaDe(est, est.mapas[i])); if (!novo.pasta) delete novo.pasta; if (i < 0) est.mapas.push(novo); else est.mapas[i] = novo; n++; }
       let q = 0, w = 0; est.resp ??= []; for (const r of c.respostas ?? []) if (respostaValida(r) && !est.resp.some(x => x.id === r.id)) { est.resp.push(r); q++; }
       for (const v of c.versoes ?? []) if (typeof v?.id === 'string' && /^\w+$/.test(v.id) && !est.alg.versoes.some(x => x.id === v.id)) { est.alg.versoes.push({ id: v.id, ...V.ler(v).ed }); w++; }
       abrir(est.ativo ?? est.mapas[0]?.id); avisar([[n, 'pessoa', 'pessoas'], [q, 'resposta', 'respostas'], [w, 'versão do algoritmo', 'versões do algoritmo']].filter(x => x[0]).map(([k, a, b]) => `${k} ${k === 1 ? a : b}`).join(', ') + ' trazidas da cópia.');
@@ -268,4 +256,10 @@ async function comecar(d) {
   abrir(est.ativo); if (erro) avisar(erro); if (d?.rasc) { rasc = d.rasc; pintar(); desenharForm(); }
 }
 if (window.claude?.hot?.ready) window.claude.hot.ready(comecar); else comecar(window.claude?.hot?.data);
-if ('serviceWorker' in navigator && window.top === window && !window.claude) navigator.serviceWorker.register('sw.js').catch(() => { });
+if ('serviceWorker' in navigator && window.top === window && !window.claude) {
+  // Quando chega uma versão nova, avisa em vez de esperar pela próxima vez que a app se abre.
+  const havia = !!navigator.serviceWorker.controller; let reg;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (havia) avisar('Há uma versão nova da app.', 'Atualizar', () => location.reload()); });
+  navigator.serviceWorker.register('sw.js').then(r => { reg = r; }).catch(() => { });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) reg?.update().catch(() => { }); });
+}

@@ -15,7 +15,8 @@ Não há passo de compilação. `npm start` abre em http://localhost:8080 e `npm
 
 - `js/calculo.js` calcula o mapa (formato em `FORMATO.md`); `js/tempo.js` converte a hora local com os fusos históricos.
 - `js/textos.js` tem as interpretações e `js/analise.js` escolhe as que se aplicam.
-- `js/roda.js` desenha a roda; `js/lugares.js` procura locais; `js/colar.js` lê posições coladas; `js/app.js` junta os ecrãs.
+- `js/roda.js` desenha a roda; `js/lugares.js` procura locais; `js/colar.js` lê posições coladas; `js/posicoes.js` liga a roda à tabela; `js/app.js` junta os ecrãs.
+- `js/pessoas.js` tem a lista de pessoas e as pastas; `js/ceu.js` mostra os planetas num instante.
 - `personalidade/` é o modelo original, gerado por `ferramentas/atualizar-modelo.py PASTA_DO_MODELO/`. Não editar à mão.
 - `js/versoes.js` aplica as mudanças ao original e volta a calibrar com os 700 mapas ao acaso de `dados/amostra.json`; `js/algoritmo.js` é o editor. Uma versão exportada é um JSON `modelo-edicao/1` só com as diferenças.
 - `js/questionario.js` é a página para enviar; `js/respostas.js` lê e escreve os códigos `MQ1` e compara com o acaso; `js/questionarios.js` mostra os resultados.
