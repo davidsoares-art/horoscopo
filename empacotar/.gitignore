@@ -1,0 +1,16 @@
+# Gerado pelos scripts
+/saida/
+/web/
+windows/web/
+windows/*.syso
+windows/*.exe
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+
+# A chave de assinatura nunca entra no repositório
+*.jks
+*.keystore
+*.p12
+assinatura.properties

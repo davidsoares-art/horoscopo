@@ -1,0 +1,101 @@
+# Constrói o APK e o EXE e abre-os num Android e num Windows de teste.
+# O APK daqui é só para testar: não leva a assinatura definitiva.
+name: APK e EXE
+on:
+  push:
+    paths: ['empacotar/**', '.github/workflows/apk-e-exe.yml', 'js/**', 'personalidade/**', 'index.html', 'estilo.css', 'dados/**', 'vendor/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    defaults: { run: { shell: bash } }
+    steps:
+      # Os mesmos bytes que no repositório, para o EXE sair igual em qualquer sistema.
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-go@v5
+        with: { go-version: '1.27.5', cache-dependency-path: empacotar/windows/go.sum }
+      - run: ./empacotar/windows/construir.sh && sha256sum empacotar/saida/*.exe
+      - name: Abrir e testar
+        shell: pwsh
+        run: |
+          $exe = (Get-Item empacotar/saida/*.exe).FullName
+          $env:MAPA_ASTRAL_DEPURAR = '9333'
+          foreach ($vez in 1, 2) {
+            $p = Start-Process $exe -PassThru
+            if ($vez -eq 1) { node empacotar/testes/app-instalada.mjs 9333 imagens }
+            else { node empacotar/testes/app-instalada.mjs 9333 imagens --segunda }
+            if ($LASTEXITCODE) { exit 1 }
+            $passos = if ($vez -eq 1) { @('ficheiro', 'usar') } else { @('confirmar') }
+            foreach ($q in $passos) { node empacotar/testes/versao.mjs 9333 $q "$pwd\empacotar\testes\versao-teste.json"; if ($LASTEXITCODE) { exit 1 } }
+            if ($vez -eq 1) {
+              node empacotar/testes/descarregar.mjs 9333; if ($LASTEXITCODE) { exit 1 }
+              Start-Sleep 3
+              $f = Get-ChildItem "$env:USERPROFILE\Downloads" -Filter 'teste-app*.json'
+              if (-not $f) { Write-Error 'O ficheiro não foi gravado'; exit 1 }
+              "ok: gravou $($f.Name) com $($f.Length) bytes nas Transferências"
+              node empacotar/testes/musica.mjs 9333 copiar; if ($LASTEXITCODE) { exit 1 }
+              if ((Get-Clipboard -Raw) -notmatch '# Relatório: Fernando Pessoa') { Write-Error 'A área de transferência não tem o relatório'; exit 1 }
+              'ok: o relatório está na área de transferência do Windows'
+              node empacotar/testes/musica.mjs 9333 guardar; if ($LASTEXITCODE) { exit 1 }
+              Start-Sleep 3
+              $f = Get-ChildItem "$env:USERPROFILE\Downloads" -Filter 'musica-*.txt'
+              if (-not $f -or (Get-Content $f -Raw -Encoding utf8) -notmatch '# Relatório: Fernando Pessoa') {
+                Get-ChildItem "$env:USERPROFILE\Downloads" | Format-Table Name, Length
+                Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+                $img = New-Object System.Drawing.Bitmap 1024, 768
+                [System.Drawing.Graphics]::FromImage($img).CopyFromScreen(0, 0, 0, 0, $img.Size)
+                $img.Save("$pwd/imagens/falha.jpg", [System.Drawing.Imaging.ImageFormat]::Jpeg)
+                Write-Error 'O ficheiro da música não foi gravado'; exit 1
+              }
+              "ok: gravou $($f.Name) com $($f.Length) bytes nas Transferências"
+              $q = Start-Process $exe -PassThru; Start-Sleep 3
+              if (-not $q.HasExited) { Write-Error 'Abriu uma segunda janela'; exit 1 }
+              'ok: abrir outra vez não cria uma segunda janela'
+            }
+            Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+            $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+            $img = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+            [System.Drawing.Graphics]::FromImage($img).CopyFromScreen(0, 0, 0, 0, $img.Size)
+            $img.Save("$pwd/imagens/ecra-$vez.jpg", [System.Drawing.Imaging.ImageFormat]::Jpeg)
+            $p.Refresh(); "janela: $($p.MainWindowTitle)"
+            [void]$p.CloseMainWindow(); if (-not $p.WaitForExit(15000)) { Write-Error 'A janela não fechou'; exit 1 }
+            "ok: a janela fechou, código $($p.ExitCode)"
+            Start-Sleep 3
+          }
+      - run: node empacotar/testes/imagens-no-registo.mjs imagens
+        if: always()
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: windows, path: "imagens\nempacotar/saida" }
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix: { api: [29, 35] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - run: node empacotar/preparar.mjs && cd empacotar/android && ./gradlew --console=plain -q :app:assembleDebug
+      - run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          script: WEBVIEW_ANTIGO=${{ matrix.api == 29 && 'sim' || 'nao' }} bash empacotar/testes/android.sh
+      - run: node empacotar/testes/imagens-no-registo.mjs imagens
+        if: always()
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "android-${{ matrix.api }}", path: imagens }
