@@ -35,6 +35,9 @@ const (
 	origem = "https://mapa-astral.localhost"
 	pasta  = "MapaAstral"
 
+	// COREWEBVIEW2_PERMISSION_KIND_MULTIPLE_AUTOMATIC_DOWNLOADS, que falta na biblioteca.
+	permissaoVariosFicheiros edge.CoreWebView2PermissionKind = 7
+
 	descarregarWebView2 = "https://go.microsoft.com/fwlink/p/?LinkId=2124703"
 )
 
@@ -151,6 +154,8 @@ func main() {
 	}
 	vista.WebResourceRequestedCallback = responder
 	vista.SetPermission(edge.CoreWebView2PermissionKindClipboardRead, edge.CoreWebView2PermissionStateAllow)
+	// Guardar um segundo ficheiro sem o aviso, em inglês, de várias transferências.
+	vista.SetPermission(permissaoVariosFicheiros, edge.CoreWebView2PermissionStateAllow)
 	vista.Embed(janela)
 	pronta = true
 
