@@ -18,6 +18,7 @@ Não há passo de compilação. `npm start` abre em http://localhost:8080 e `npm
 - `js/roda.js` desenha a roda; `js/lugares.js` procura locais; `js/colar.js` lê posições coladas; `js/posicoes.js` liga a roda à tabela; `js/app.js` junta os ecrãs.
 - `js/copia.js` faz e lê a cópia de segurança.
 - `js/pessoas.js` tem a lista de pessoas e as pastas; `js/ceu.js` mostra os planetas num instante.
+- `js/musica.js` junta a análise de uma pessoa e um pedido de letra de música num texto para copiar ou guardar. Não fala com nenhum serviço.
 - `personalidade/` é o modelo original, gerado por `ferramentas/atualizar-modelo.py PASTA_DO_MODELO/`. Não editar à mão.
 - `js/versoes.js` aplica as mudanças ao original e volta a calibrar com os 700 mapas ao acaso de `dados/amostra.json`; `js/algoritmo.js` tem a lista de versões e a importação. Uma versão é um JSON `modelo-edicao/1` só com as diferenças.
 - `js/questionario.js` é a página para enviar; `js/respostas.js` lê e escreve os códigos `MQ1` e compara com o acaso. Os resultados juntam-se na página à parte.

@@ -11,9 +11,10 @@ import { lerPosicoes } from './colar.js';
 import * as Alg from './algoritmo.js';
 import * as V from './versoes.js';
 import { fazerCopia, trazerCopia } from './copia.js';
+import { vMusica, ligarMusica } from './musica.js';
 
 const $ = id => document.getElementById(id), esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-const CHAVE = 'mapa-astral:v1', VISTAS = ['mapa', 'elementos', 'aspetos', 'analise', 'personalidade', 'pessoas', 'ceu', 'algoritmo', 'copia', 'sobre'], AREAS = ['pessoas', 'ceu', 'algoritmo', 'copia', 'sobre'];
+const CHAVE = 'mapa-astral:v1', VISTAS = ['mapa', 'elementos', 'aspetos', 'analise', 'personalidade', 'musica', 'pessoas', 'ceu', 'algoritmo', 'copia', 'sobre'], AREAS = ['pessoas', 'ceu', 'algoritmo', 'copia', 'sobre'];
 const EXEMPLO = { id: 'exemplo-pessoa', tipo: 'nascimento', nome: 'Fernando Pessoa (exemplo)', data: '1888-06-13', hora: '15:20', local: { nome: 'Lisboa, Portugal', lat: 38.725, lon: -9.15, fuso: 'Europe/Lisbon' }, casas: 'W', nodo: 'verdadeiro' };
 const feitos = new Map(); // mapa e análise já calculados, por pessoa
 let est = { mapas: [EXEMPLO], ativo: EXEMPLO.id }, mapa = null, sel = null, menores = false, rasc = null, guardaOk = true, relogio, ultima = '';
@@ -21,8 +22,8 @@ let est = { mapas: [EXEMPLO], ativo: EXEMPLO.id }, mapa = null, sel = null, meno
 try { const g = JSON.parse(localStorage.getItem(CHAVE)); if (Array.isArray(g?.mapas)) est = g; } catch { guardaOk = false; }
 const guardar = () => { try { localStorage.setItem(CHAVE, JSON.stringify(est)); } catch { guardaOk = false; } };
 const calcular = e => e.tipo === 'manual' ? mapaManual(e) : mapaDeNascimento(e);
-/** Mapa de uma pessoa guardada; refaz-se quando os dados mudam. A pasta não conta. */
-const chaveDe = e => JSON.stringify({ ...e, pasta: undefined });
+/** Mapa de uma pessoa guardada; refaz-se quando os dados mudam. A pasta e as opções da música não contam. */
+const chaveDe = e => JSON.stringify({ ...e, pasta: undefined, musica: undefined });
 function mapaDe(e) {
   const k = chaveDe(e), g = feitos.get(e.id);
   if (g?.k === k) return g.m;
@@ -49,9 +50,9 @@ async function partilhar(texto, feito, mensagem) {
 /** Quando não dá para copiar, mostra o texto para copiar à mão. */
 function abrirCopia(texto, titulo = 'Copia este texto') { $('zonaCopias').hidden = false; $('zonaCopias').innerHTML = `<label for="t-copia">${titulo}</label><textarea id="t-copia" readonly></textarea>`; $('t-copia').value = texto; $('t-copia').focus(); $('t-copia').select(); }
 /** Guarda um texto como ficheiro. Dentro do Claude os ficheiros não passam, por isso lá só há Copiar. */
-function ficheiro(texto, nome) {
-  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([texto], { type: 'application/json' }));
-  a.download = `algoritmo-${nome.normalize('NFD').replace(/[^\w ]/g, '').trim().replace(/\s+/g, '-').toLowerCase() || 'versao'}.json`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+function ficheiro(texto, nome, { prefixo = 'algoritmo', tipo = 'application/json', ext = 'json' } = {}) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([texto], { type: tipo }));
+  a.download = `${prefixo}-${nome.normalize('NFD').replace(/[^\w ]/g, '').trim().replace(/\s+/g, '-').toLowerCase() || 'versao'}.${ext}`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
 }
 const ctx = { get est() { return est; }, guardar: () => guardar(), avisar, partilhar, ficheiro: window.claude ? null : ficheiro, mapa: () => mapa, mapaDe, repintar: () => pintar(), abrirPessoa: (id, onde) => { if (onde === 'editar') { abrirForm(est.mapas.find(x => x.id === id)); return; } ir(onde); abrir(id); scrollTo(0, 0); } };
 
@@ -75,11 +76,12 @@ function pintar() {
   $('nome').textContent = mapa.nome;
   $('sub').textContent = n ? [new Date(n.data + 'T12:00Z').toLocaleDateString('pt-PT', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }), n.hora ? `${n.hora} (UTC${textoDiferenca(n.diferencaUtc)})` : 'hora desconhecida', n.local.nome].filter(Boolean).join(', ') : 'Posições introduzidas à mão';
   const av = [...mapa.avisos, ...(n && !n.horaConhecida ? ['Sem hora, não há Ascendente, Meio do Céu, casas, hemisférios nem Roda da Fortuna. As posições são as do meio-dia; a Lua pode variar até cerca de 7° para cada lado.'] : []), ...(guardaOk ? [] : ['Este browser não deixa guardar dados. Os mapas perdem-se ao fechar a página; usa a cópia de segurança.'])];
-  $('vista').innerHTML = (av.length ? `<div class="band avs">${av.map(a => `<p>${esc(a)}</p>`).join('')}</div>` : '') + { mapa: vMapa, elementos: vElementos, aspetos: vAspetos, analise: vAnalise, personalidade: vPersonalidade }[v]() +
+  $('vista').innerHTML = (av.length ? `<div class="band avs">${av.map(a => `<p>${esc(a)}</p>`).join('')}</div>` : '') + { mapa: vMapa, elementos: vElementos, aspetos: vAspetos, analise: vAnalise, personalidade: vPersonalidade, musica: () => vMusica(e) }[v]() +
     `<section class="band bot"><button class="sec" id="editar">Editar dados</button><button class="sec" id="apagar">Apagar ${esc(e.nome)}</button></section>`;
   $('editar').onclick = () => abrirForm(e); $('apagar').onclick = apagar;
   if (v === 'mapa') ligar(mapa, sel, id => { sel = id; return leitura(); });
   if (v === 'personalidade') ligarPersonalidade();
+  if (v === 'musica') ligarMusica({ e, mapa, analise: () => analiseDe(mapa), guardar, avisar, ficheiro: ctx.ficheiro });
   if (v === 'aspetos') $('menores').onchange = ev => { menores = ev.target.checked; pintar(); $('menores').focus(); };
 }
 function leitura() {
