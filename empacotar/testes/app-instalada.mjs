@@ -30,7 +30,7 @@ if (segunda) {
   diz('os dados guardados continuam lá depois de fechar e abrir');
 } else await p.correr(`localStorage.setItem('teste-instalada', 'guardado')`);
 
-for (const v of ['pessoas', 'mapa', 'analise', 'personalidade', 'algoritmo', 'copia']) {
+for (const v of ['pessoas', 'mapa', 'analise', 'personalidade', 'musica', 'algoritmo', 'copia']) {
   await p.correr(`location.hash = '${v}'`);
   await ate(() => p.correr(`location.hash === '#${v}' && document.querySelector('main').innerText.trim().length > 40`), `o ecrã ${v}`, 15000);
   if (!segunda) await foto(v);

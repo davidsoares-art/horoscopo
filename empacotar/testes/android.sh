@@ -46,6 +46,20 @@ if ! tocar 'versao-teste.json'; then tocar 'Show roots' && sleep 1 && tocar 'Dow
 espera_por $id
 node empacotar/testes/versao.mjs 9333 usar || { adb exec-out screencap -p > imagens/falha.png; adb logcat -d | grep -iE 'chromium|mapaastral|documentsui' | tail -40; exit 1; }
 adb exec-out screencap -p > imagens/ecra-versoes.png
+node empacotar/testes/musica.mjs 9333 copiar
+adb exec-out screencap -p > imagens/ecra-musica.png
+node empacotar/testes/musica.mjs 9333 focar
+adb shell input keyevent 279 # colar
+node empacotar/testes/musica.mjs 9333 colado
+node empacotar/testes/musica.mjs 9333 guardar
+espera_por documentsui; sleep 3
+adb exec-out screencap -p > imagens/gravar-musica.png
+tocar '(SAVE|Save)' || { adb exec-out screencap -p > imagens/falha.png; exit 1; }
+espera_por $id; sleep 2
+f=$(adb shell 'find /sdcard/ -name "musica-*.txt" 2>/dev/null' | tr -d '\r' | head -1)
+adb exec-out cat "$f" > /tmp/musica.txt
+grep -q '# Relatório: Fernando Pessoa' /tmp/musica.txt || { echo "Ficheiro errado: '$f'"; exit 1; }
+echo "ok: gravou $f com $(wc -c < /tmp/musica.txt) bytes"
 # O WebView grava com alguns segundos de atraso; sai-se da app como uma pessoa e só depois se fecha.
 adb shell input keyevent HOME; sleep 6
 adb shell am force-stop $id

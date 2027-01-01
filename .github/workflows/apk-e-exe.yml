@@ -39,6 +39,14 @@ jobs:
               $f = Get-ChildItem "$env:USERPROFILE\Downloads" -Filter 'teste-app*.json'
               if (-not $f) { Write-Error 'O ficheiro não foi gravado'; exit 1 }
               "ok: gravou $($f.Name) com $($f.Length) bytes nas Transferências"
+              node empacotar/testes/musica.mjs 9333 copiar; if ($LASTEXITCODE) { exit 1 }
+              if ((Get-Clipboard -Raw) -notmatch '# Relatório: Fernando Pessoa') { Write-Error 'A área de transferência não tem o relatório'; exit 1 }
+              'ok: o relatório está na área de transferência do Windows'
+              node empacotar/testes/musica.mjs 9333 guardar; if ($LASTEXITCODE) { exit 1 }
+              Start-Sleep 3
+              $f = Get-ChildItem "$env:USERPROFILE\Downloads" -Filter 'musica-*.txt'
+              if (-not $f -or (Get-Content $f -Raw -Encoding utf8) -notmatch '# Relatório: Fernando Pessoa') { Write-Error 'O ficheiro da música não foi gravado'; exit 1 }
+              "ok: gravou $($f.Name) com $($f.Length) bytes nas Transferências"
               $q = Start-Process $exe -PassThru; Start-Sleep 3
               if (-not $q.HasExited) { Write-Error 'Abriu uma segunda janela'; exit 1 }
               'ok: abrir outra vez não cria uma segunda janela'
