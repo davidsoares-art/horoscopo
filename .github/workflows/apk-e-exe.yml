@@ -45,7 +45,14 @@ jobs:
               node empacotar/testes/musica.mjs 9333 guardar; if ($LASTEXITCODE) { exit 1 }
               Start-Sleep 3
               $f = Get-ChildItem "$env:USERPROFILE\Downloads" -Filter 'musica-*.txt'
-              if (-not $f -or (Get-Content $f -Raw -Encoding utf8) -notmatch '# Relatório: Fernando Pessoa') { Write-Error 'O ficheiro da música não foi gravado'; exit 1 }
+              if (-not $f -or (Get-Content $f -Raw -Encoding utf8) -notmatch '# Relatório: Fernando Pessoa') {
+                Get-ChildItem "$env:USERPROFILE\Downloads" | Format-Table Name, Length
+                Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+                $img = New-Object System.Drawing.Bitmap 1024, 768
+                [System.Drawing.Graphics]::FromImage($img).CopyFromScreen(0, 0, 0, 0, $img.Size)
+                $img.Save("$pwd/imagens/falha.jpg", [System.Drawing.Imaging.ImageFormat]::Jpeg)
+                Write-Error 'O ficheiro da música não foi gravado'; exit 1
+              }
               "ok: gravou $($f.Name) com $($f.Length) bytes nas Transferências"
               $q = Start-Process $exe -PassThru; Start-Sleep 3
               if (-not $q.HasExited) { Write-Error 'Abriu uma segunda janela'; exit 1 }
